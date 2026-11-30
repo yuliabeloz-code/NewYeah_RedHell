@@ -610,7 +610,7 @@ function startCatchGame() {
     </div>
   `;
 
-  document.getElementById("back-to-games-header")   // ← ИСПРАВЛЕНО
+  document.getElementById("back-to-games-header")
     .addEventListener("click", openGamesMenu);
 
   const field = document.getElementById("catch-field");
@@ -715,6 +715,8 @@ function startCatchGame() {
     const fieldHeight = field.clientHeight;
 
     gifts = gifts.filter((gift) => {
+      if (!active) return false;
+
       gift.y += gift.speed * delta;
       gift.element.style.top = `${gift.y * 100}%`;
 
@@ -732,6 +734,12 @@ function startCatchGame() {
         caught++;
         countElement.textContent = String(caught);
         gift.element.remove();
+
+        // Завершаем игру сразу в момент поимки 30-го подарка.
+        if (caught >= 30) {
+          finish();
+        }
+
         return false;
       }
 
@@ -743,10 +751,8 @@ function startCatchGame() {
       return true;
     });
 
-    if (caught >= 30) {
-      finish();
-      return;
-    }
+    // Если finish() уже вызван внутри filter — выходим.
+    if (!active) return;
 
     frameId = requestAnimationFrame(tick);
   }
@@ -758,7 +764,6 @@ function startCatchGame() {
 
   frameId = requestAnimationFrame(tick);
 }
-
 /*
   ============================================================
   ИГРА 2. УГАДАЙ ПОСЛЕДОВАТЕЛЬНОСТЬ
