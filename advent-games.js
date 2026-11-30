@@ -681,13 +681,47 @@ function startCatchGame() {
 
     active = false;
 
-    showGameResult({
-      gameId,
-      gameType: "catch",
-      requestedAmount: catchReward(caught),
-      resultText: `Поймано подарков: ${caught}.`,
-      replay: startCatchGame
-    });
+    console.log("[catch] finish() called, caught =", caught);
+
+    try {
+      showGameResult({
+        gameId,
+        gameType: "catch",
+        requestedAmount: catchReward(caught),
+        resultText: `Поймано подарков: ${caught}.`,
+        replay: startCatchGame
+      });
+
+      console.log("[catch] showGameResult() OK");
+    } catch (error) {
+      console.error("[catch] showGameResult() FAILED:", error);
+
+      // Аварийный показ ошибки — чтобы игра не «зависала» молча.
+      try {
+        modalBody.innerHTML = `
+          <div class="game-screen">
+            <h2>Игра завершена</h2>
+            <p>Поймано подарков: ${caught}.</p>
+            <p class="message">
+              Ошибка при показе результата:
+              ${escapeHtml(String(error && error.message || error))}
+            </p>
+            <div class="modal-actions">
+              <button id="back-to-games" class="gold-button" type="button">
+                К играм
+              </button>
+            </div>
+          </div>
+        `;
+
+        const btn = document.getElementById("back-to-games");
+        if (btn) {
+          btn.addEventListener("click", openGamesMenu);
+        }
+      } catch (fallbackError) {
+        console.error("[catch] fallback render FAILED:", fallbackError);
+      }
+    }
   }
 
   function tick(now) {
@@ -706,7 +740,6 @@ function startCatchGame() {
     const delta = Math.min((now - previousTime) / 1000, 0.1);
     previousTime = now;
 
-    // Пока не поймано 30 подарков, создаём новые.
     if (caught < 30 && now - lastSpawn >= 650) {
       spawnGift();
       lastSpawn = now;
@@ -735,7 +768,6 @@ function startCatchGame() {
         countElement.textContent = String(caught);
         gift.element.remove();
 
-        // Завершаем игру сразу в момент поимки 30-го подарка.
         if (caught >= 30) {
           finish();
         }
@@ -751,7 +783,6 @@ function startCatchGame() {
       return true;
     });
 
-    // Если finish() уже вызван внутри filter — выходим.
     if (!active) return;
 
     frameId = requestAnimationFrame(tick);
