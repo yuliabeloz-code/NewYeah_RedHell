@@ -579,14 +579,6 @@ function openGamesMenu() {
   ============================================================
 */
 
-function catchReward(count) {
-  if (count <= 5) return 10;
-  if (count <= 10) return 15;
-  if (count <= 16) return 20;
-  if (count <= 22) return 25;
-  return 30;
-}
-
 function startCatchGame() {
   stopCurrentGame();
   openModal();
@@ -618,7 +610,7 @@ function startCatchGame() {
     </div>
   `;
 
-  document.getElementById("back-to-games")
+  document.getElementById("back-to-games-header")   // ← ИСПРАВЛЕНО
     .addEventListener("click", openGamesMenu);
 
   const field = document.getElementById("catch-field");
@@ -710,7 +702,8 @@ function startCatchGame() {
       finish();
       return;
     }
-        const delta = Math.min((now - previousTime) / 1000, 0.1);
+
+    const delta = Math.min((now - previousTime) / 1000, 0.1);
     previousTime = now;
 
     // Пока не поймано 30 подарков, создаём новые.
@@ -749,12 +742,13 @@ function startCatchGame() {
 
       return true;
     });
-if (caught >= 30) {
-  finish();
-  return;
-}
 
-frameId = requestAnimationFrame(tick);;
+    if (caught >= 30) {
+      finish();
+      return;
+    }
+
+    frameId = requestAnimationFrame(tick);
   }
 
   gameCleanup = () => {
@@ -764,7 +758,6 @@ frameId = requestAnimationFrame(tick);;
 
   frameId = requestAnimationFrame(tick);
 }
-
 
 /*
   ============================================================
