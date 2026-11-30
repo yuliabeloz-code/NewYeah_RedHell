@@ -125,7 +125,7 @@ async function loadCandyState() {
 function gameScreenHeader(title) {
   return `
     <div class="game-header">
-      <button id="back-to-games" class="gold-button back-button" type="button">
+      <button id="back-to-games-header" class="gold-button back-button" type="button">
         ← К играм
       </button>
       <h2>${escapeHtml(title)}</h2>
@@ -1110,7 +1110,7 @@ function startPairsGame() {
 
 function startPendulumGame() {
   stopCurrentGame();
-  openModal();                    // ← добавлено: гарантируем открытое модальное окно
+  openModal();                    
 
   const gameId = crypto.randomUUID();
 
