@@ -122,6 +122,17 @@ async function loadCandyState() {
   return result.candy;
 }
 
+function gameScreenHeader(title) {
+  return `
+    <div class="game-header">
+      <button id="back-to-games" class="gold-button back-button" type="button">
+        ← К играм
+      </button>
+      <h2>${escapeHtml(title)}</h2>
+    </div>
+  `;
+}
+
 function candySummaryHtml(candy) {
   if (!candy) return "";
 
@@ -578,6 +589,17 @@ function catchReward(count) {
 
 function startCatchGame() {
   stopCurrentGame();
+  openModal();
+
+  modalBody.innerHTML = `
+    <div class="game-screen">
+      ${gameScreenHeader("Поймать подарок")}
+      <!-- остальной контент игры -->
+    </div>
+  `;
+
+  document.getElementById("back-to-games")
+    .addEventListener("click", openGamesMenu);
 
   const gameId = crypto.randomUUID();
   const duration = 40;
