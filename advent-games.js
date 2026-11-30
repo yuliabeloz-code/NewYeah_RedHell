@@ -591,21 +591,13 @@ function startCatchGame() {
   stopCurrentGame();
   openModal();
 
-  modalBody.innerHTML = `
-    <div class="game-screen">
-      ${gameScreenHeader("Поймать подарок")}
-      <!-- остальной контент игры -->
-    </div>
-  `;
-
-  document.getElementById("back-to-games")
-    .addEventListener("click", openGamesMenu);
-
   const gameId = crypto.randomUUID();
   const duration = 40;
 
   modalBody.innerHTML = `
     <div class="game-screen">
+      ${gameScreenHeader("Поймать подарок")}
+
       <div class="game-top">
         <span>Поймано: <span id="catch-count">0</span> / 30</span>
         <span>⏱ <span id="catch-time">${duration}</span></span>
@@ -625,6 +617,9 @@ function startCatchGame() {
       </div>
     </div>
   `;
+
+  document.getElementById("back-to-games")
+    .addEventListener("click", openGamesMenu);
 
   const field = document.getElementById("catch-field");
   const basket = document.getElementById("catch-basket");
@@ -779,6 +774,7 @@ frameId = requestAnimationFrame(tick);;
 
 function startSequenceGame() {
   stopCurrentGame();
+  openModal();                    // ← добавлено: гарантируем открытое модальное окно
 
   const gameId = crypto.randomUUID();
 
@@ -806,7 +802,7 @@ function startSequenceGame() {
 
     modalBody.innerHTML = `
       <div class="game-screen">
-        <h2>Угадай последовательность</h2>
+        ${gameScreenHeader("Угадай последовательность")}
 
         <p class="game-instructions">
           Выберите четыре разных фонарика.
@@ -862,6 +858,10 @@ function startSequenceGame() {
       </div>
     `;
 
+    // ← добавлено: обработчик кнопки возврата (перевешивается при каждой перерисовке)
+    document.getElementById("back-to-games-header")
+      .addEventListener("click", openGamesMenu);
+
     modalBody.querySelectorAll("[data-light]").forEach((button) => {
       button.addEventListener("click", () => {
         if (selected.length >= 4) return;
@@ -888,7 +888,8 @@ function startSequenceGame() {
 
   function checkAttempt() {
     if (selected.length !== 4 || finished) return;
-        const attempt = selected.map((number, index) => {
+
+    const attempt = selected.map((number, index) => {
       let status = "absent";
 
       if (secret[index] === number) {
@@ -931,7 +932,6 @@ function startSequenceGame() {
   render();
 }
 
-
 /*
   ============================================================
   ИГРА 3. НАЙДИ ПАРУ
@@ -940,6 +940,7 @@ function startSequenceGame() {
 
 function startPairsGame() {
   stopCurrentGame();
+  openModal();                    // ← добавлено: гарантируем открытое модальное окно
 
   const gameId = crypto.randomUUID();
   const duration = EXTRA_CONFIG.gameDurationSeconds;
@@ -969,6 +970,8 @@ function startPairsGame() {
 
   modalBody.innerHTML = `
     <div class="game-screen">
+      ${gameScreenHeader("Найди пару")}
+
       <div class="game-top">
         <span>Пары: <span id="pairs-count">0</span> / 6</span>
         <span>⏱ <span id="pairs-time">${duration}</span></span>
@@ -977,6 +980,10 @@ function startPairsGame() {
       <div id="pairs-grid" class="pairs-grid"></div>
     </div>
   `;
+
+  // ← добавлено: обработчик кнопки возврата (вешается один раз)
+  document.getElementById("back-to-games-header")
+    .addEventListener("click", openGamesMenu);
 
   const grid = document.getElementById("pairs-grid");
   const countElement = document.getElementById("pairs-count");
@@ -1085,7 +1092,8 @@ function startPairsGame() {
       finish();
     }
   }
-    gameCleanup = () => {
+
+  gameCleanup = () => {
     active = false;
     clearInterval(timerId);
     clearTimeout(mismatchTimeout);
@@ -1094,8 +1102,6 @@ function startPairsGame() {
   renderCards();
   timerId = setInterval(updateTimer, 200);
 }
-
-
 /*
   ============================================================
   ИГРА 4. МАЯТНИК
@@ -1104,6 +1110,7 @@ function startPairsGame() {
 
 function startPendulumGame() {
   stopCurrentGame();
+  openModal();                    // ← добавлено: гарантируем открытое модальное окно
 
   const gameId = crypto.randomUUID();
 
@@ -1118,7 +1125,7 @@ function startPendulumGame() {
 
   modalBody.innerHTML = `
     <div class="game-screen">
-      <h2>Маятник</h2>
+      ${gameScreenHeader("Маятник")}
 
       <p class="game-instructions">
         Остановите маятник в центральной полосе.
@@ -1168,6 +1175,10 @@ function startPendulumGame() {
       <p id="pendulum-message" class="message"></p>
     </div>
   `;
+
+  // ← добавлено: обработчик кнопки возврата (вешается один раз)
+  document.getElementById("back-to-games-header")
+    .addEventListener("click", openGamesMenu);
 
   const field = document.getElementById("pendulum-field");
   const arm = document.getElementById("pendulum-arm");
@@ -1263,7 +1274,7 @@ function startPendulumGame() {
     const dy = Math.max(1, event.clientY - pivotY);
 
     angle = Math.atan2(-dx, dy) * 180 / Math.PI;
-        angle = Math.max(-35, Math.min(35, angle));
+    angle = Math.max(-35, Math.min(35, angle));
 
     draw();
   }
