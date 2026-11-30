@@ -184,7 +184,8 @@ function showGameResult({
   replay
 }) {
   stopCurrentGame();
-    modalBody.innerHTML = `
+
+  modalBody.innerHTML = `
     <div class="game-screen">
       <div class="game-result">
         <h2>Игра завершена</h2>
@@ -220,7 +221,7 @@ function showGameResult({
           </button>
 
           <button
-            id="back-to-games"
+            id="back-to-games-result"
             class="gold-button"
             type="button"
             disabled
@@ -232,11 +233,21 @@ function showGameResult({
     </div>
   `;
 
+  // Ищем элементы ВНУТРИ modalBody, а не по всему документу.
+  // Это защищает от конфликтов id с другими частями приложения.
   const resultContainer = modalBody.querySelector(".game-result");
-  const status = document.getElementById("reward-status");
-  const retryButton = document.getElementById("retry-reward");
-  const replayButton = document.getElementById("replay-game");
-  const backButton = document.getElementById("back-to-games");
+  const status = modalBody.querySelector("#reward-status");
+  const retryButton = modalBody.querySelector("#retry-reward");
+  const replayButton = modalBody.querySelector("#replay-game");
+  const backButton = modalBody.querySelector("#back-to-games-result");
+
+  if (!resultContainer || !status || !retryButton || !replayButton || !backButton) {
+    console.error(
+      "[showGameResult] Не найдены элементы экрана результата:",
+      { resultContainer, status, retryButton, replayButton, backButton }
+    );
+    return;
+  }
 
   replayButton.addEventListener("click", replay);
   backButton.addEventListener("click", openGamesMenu);
@@ -291,7 +302,6 @@ function showGameResult({
   retryButton.addEventListener("click", submitReward);
   submitReward();
 }
-
 
 /*
   ============================================================
