@@ -125,14 +125,13 @@ async function loadCandyState() {
 function gameScreenHeader(title) {
   return `
     <div class="game-header">
-      <button id="back-to-games-header" class="gold-button back-button" type="button">
+      <button class="gold-button back-button js-back-to-games" type="button">
         ← К играм
       </button>
       <h2>${escapeHtml(title)}</h2>
     </div>
   `;
 }
-
 function candySummaryHtml(candy) {
   if (!candy) return "";
 
@@ -620,8 +619,8 @@ function startCatchGame() {
     </div>
   `;
 
-  document.getElementById("back-to-games-header")
-    .addEventListener("click", openGamesMenu);
+  modalBody.querySelector(".js-back-to-games")
+  .addEventListener("click", openGamesMenu);
 
   const field = document.getElementById("catch-field");
   const basket = document.getElementById("catch-basket");
@@ -898,8 +897,8 @@ function startSequenceGame() {
     `;
 
     // ← добавлено: обработчик кнопки возврата (перевешивается при каждой перерисовке)
-    document.getElementById("back-to-games-header")
-      .addEventListener("click", openGamesMenu);
+    modalBody.querySelector(".js-back-to-games")
+  .addEventListener("click", openGamesMenu);
 
     modalBody.querySelectorAll("[data-light]").forEach((button) => {
       button.addEventListener("click", () => {
@@ -1021,8 +1020,8 @@ function startPairsGame() {
   `;
 
   // ← добавлено: обработчик кнопки возврата (вешается один раз)
-  document.getElementById("back-to-games-header")
-    .addEventListener("click", openGamesMenu);
+  modalBody.querySelector(".js-back-to-games")
+  .addEventListener("click", openGamesMenu);
 
   const grid = document.getElementById("pairs-grid");
   const countElement = document.getElementById("pairs-count");
@@ -1216,8 +1215,8 @@ function startPendulumGame() {
   `;
 
   // ← добавлено: обработчик кнопки возврата (вешается один раз)
-  document.getElementById("back-to-games-header")
-    .addEventListener("click", openGamesMenu);
+  modalBody.querySelector(".js-back-to-games")
+  .addEventListener("click", openGamesMenu);
 
   const field = document.getElementById("pendulum-field");
   const arm = document.getElementById("pendulum-arm");
