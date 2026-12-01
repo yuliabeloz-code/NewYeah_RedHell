@@ -588,6 +588,14 @@ function openGamesMenu() {
   ============================================================
 */
 
+function catchReward(count) {
+  if (count <= 5) return 10;
+  if (count <= 10) return 15;
+  if (count <= 16) return 20;
+  if (count <= 22) return 25;
+  return 30;
+}
+
 function startCatchGame() {
   stopCurrentGame();
   openModal();
