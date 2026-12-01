@@ -2,44 +2,30 @@
   ============================================================
   НАСТРОЙКИ ДАТ
   ============================================================
-
-  Время берётся с устройства участника.
-
-  Формат даты:
-  "2026-12-03T00:00:00"
-
-  null означает, что кнопка доступна без ограничения по дате.
-
-  Для адвента можно указать отдельную дату для каждой ячейки.
 */
 
 const EXTRA_CONFIG = {
   adventCellDates: [
-    "2026-11-22T00:00:00", // Ячейка 1
-    "2026-11-23T00:00:00", // Ячейка 2
-    "2026-11-24T00:00:00", // Ячейка 3
-    "2026-11-25T00:00:00", // Ячейка 4
-    "2026-11-26T00:00:00", // Ячейка 5
-    "2026-11-27T00:00:00", // Ячейка 6
-    "2026-11-28T00:00:00", // Ячейка 7
-    "2026-11-29T00:00:00", // Ячейка 8
-    "2026-11-30T00:00:00", // Ячейка 9
-    "2026-12-01T00:00:00", // Ячейка 10
-    "2026-12-02T00:00:00", // Ячейка 11
-    "2026-12-03T00:00:00", // Ячейка 12
-    "2026-12-04T00:00:00", // Ячейка 13
-    "2026-12-05T00:00:00"  // Ячейка 14
+    "2026-11-22T00:00:00",
+    "2026-11-23T00:00:00",
+    "2026-11-24T00:00:00",
+    "2026-11-25T00:00:00",
+    "2026-11-26T00:00:00",
+    "2026-11-27T00:00:00",
+    "2026-11-28T00:00:00",
+    "2026-11-29T00:00:00",
+    "2026-11-30T00:00:00",
+    "2026-12-01T00:00:00",
+    "2026-12-02T00:00:00",
+    "2026-12-03T00:00:00",
+    "2026-12-04T00:00:00",
+    "2026-12-05T00:00:00"
   ],
 
-  // Пример даты: "2026-12-03T00:00:00"
   gamesAvailableFrom: null,
-
-  // Пока механика этих разделов не описана.
-  // Даты можно указать заранее для будущего продолжения.
   letterAvailableFrom: null,
   starsAvailableFrom: null,
 
-  // Общие настройки игр.
   gameDurationSeconds: 60
 };
 
@@ -93,13 +79,13 @@ function stopCurrentGame() {
 
   gameCleanup = null;
 }
+
 function clearBedroomBackground() {
   document.body.style.backgroundImage = "";
 }
 
 /*
   При закрытии модального окна останавливаем таймеры игры.
-  Предыдущая функция closeModal остаётся частью старого приложения.
 */
 const previousCloseModal = closeModal;
 
@@ -132,6 +118,7 @@ function gameScreenHeader(title) {
     </div>
   `;
 }
+
 function candySummaryHtml(candy) {
   if (!candy) return "";
 
@@ -147,10 +134,6 @@ function candySummaryHtml(candy) {
   `;
 }
 
-/*
-  Результат одной завершённой игры отправляется с уникальным ID.
-  Повторная отправка того же ID не начисляет награду дважды.
-*/
 async function sendGameReward(gameId, gameType, requestedAmount) {
   const result = await api("award_game", {
     gameId,
@@ -171,9 +154,6 @@ async function sendGameReward(gameId, gameType, requestedAmount) {
 
 /*
   Показываем результат и возможность повторить игру.
-
-  Если соединение пропало, кнопка "Повторить отправку" использует
-  тот же gameId. Это позволяет безопасно повторить запрос.
 */
 function showGameResult({
   gameId,
@@ -232,8 +212,6 @@ function showGameResult({
     </div>
   `;
 
-  // Ищем элементы ВНУТРИ modalBody, а не по всему документу.
-  // Это защищает от конфликтов id с другими частями приложения.
   const resultContainer = modalBody.querySelector(".game-result");
   const status = modalBody.querySelector("#reward-status");
   const retryButton = modalBody.querySelector("#retry-reward");
@@ -302,11 +280,10 @@ function showGameResult({
   submitReward();
 }
 
+
 /*
   ============================================================
   АДВЕНТ-КАЛЕНДАРЬ
-
-  Заменяем прежний renderAdvent из app.js.
   ============================================================
 */
 
@@ -322,8 +299,6 @@ renderAdvent = async function () {
   try {
     const result = await api("get_advent");
 
-    // Если участник уже ушёл на другую страницу,
-    // не перерисовываем её.
     if (currentPage !== "advent" || page !== app) return;
 
     const cells = result.cells || [];
@@ -360,8 +335,7 @@ renderAdvent = async function () {
         const number = Number(button.dataset.cell);
         const index = number - 1;
 
-        // Повторная проверка времени устройства при нажатии.
-                                      if (!extraAvailable(EXTRA_CONFIG.adventCellDates[index])) {
+        if (!extraAvailable(EXTRA_CONFIG.adventCellDates[index])) {
           return;
         }
 
@@ -373,15 +347,14 @@ renderAdvent = async function () {
 
         const task = cell.task || {};
 
-        openModal()
+        openModal();
 
         modalBody.innerHTML = `
           <h2>Ячейка ${number}</h2>
 
-          <div class="task"
-          <h2>${escapeHtml(task.title || "")}</h2>
+          <div class="task">
+            <h2>${escapeHtml(task.title || "")}</h2>
             <p>${escapeHtml(task.description || "")}</p>
-
           </div>
         `;
       });
@@ -458,11 +431,6 @@ renderBedroom = async function () {
       if (!extraAvailable(EXTRA_CONFIG.gamesAvailableFrom)) return;
       openGamesMenu();
     });
-
-  /*
-    Кнопки письма и звёзд отображаются, но обработчики не
-    назначаются до получения описания их механики.
-  */
 
   try {
     const candy = await loadCandyState();
@@ -541,7 +509,7 @@ function openGamesMenu() {
             id="santa-shop"
           >
             Магазин Санты
-                      </button>
+          </button>
         </div>
       </div>
     </div>
@@ -558,11 +526,6 @@ function openGamesMenu() {
 
   document.getElementById("game-pendulum")
     .addEventListener("click", startPendulumGame);
-
-  /*
-    Кнопке магазина пока не назначено действие:
-    товары и правила магазина ещё не описаны.
-  */
 
   const candyContainer = document.getElementById("games-candy");
 
@@ -588,13 +551,14 @@ function openGamesMenu() {
   ============================================================
 */
 
-function catchReward(count) {
+// Привязываем к window, чтобы функция была видна из любой области видимости.
+window.catchReward = function (count) {
   if (count <= 5) return 10;
   if (count <= 10) return 15;
   if (count <= 16) return 20;
   if (count <= 22) return 25;
   return 30;
-}
+};
 
 function startCatchGame() {
   stopCurrentGame();
@@ -628,7 +592,7 @@ function startCatchGame() {
   `;
 
   modalBody.querySelector(".js-back-to-games")
-  .addEventListener("click", openGamesMenu);
+    .addEventListener("click", openGamesMenu);
 
   const field = document.getElementById("catch-field");
   const basket = document.getElementById("catch-basket");
@@ -698,22 +662,17 @@ function startCatchGame() {
 
     active = false;
 
-    console.log("[catch] finish() called, caught =", caught);
-
     try {
       showGameResult({
         gameId,
         gameType: "catch",
-        requestedAmount: catchReward(caught),
+        requestedAmount: window.catchReward(caught),
         resultText: `Поймано подарков: ${caught}.`,
         replay: startCatchGame
       });
-
-      console.log("[catch] showGameResult() OK");
     } catch (error) {
-      console.error("[catch] showGameResult() FAILED:", error);
+      console.error("[catch] finish() FAILED:", error);
 
-      // Аварийный показ ошибки — чтобы игра не «зависала» молча.
       try {
         modalBody.innerHTML = `
           <div class="game-screen">
@@ -724,14 +683,14 @@ function startCatchGame() {
               ${escapeHtml(String(error && error.message || error))}
             </p>
             <div class="modal-actions">
-              <button id="back-to-games" class="gold-button" type="button">
+              <button class="gold-button js-back-to-games" type="button">
                 К играм
               </button>
             </div>
           </div>
         `;
 
-        const btn = document.getElementById("back-to-games");
+        const btn = modalBody.querySelector(".js-back-to-games");
         if (btn) {
           btn.addEventListener("click", openGamesMenu);
         }
@@ -812,7 +771,540 @@ function startCatchGame() {
 
   frameId = requestAnimationFrame(tick);
 }
+
 /*
+  ============================================================
+  ИГРА 2. УГАДАЙ ПОСЛЕДОВАТЕЛЬНОСТЬ
+  ============================================================
+*/
+
+function startSequenceGame() {
+  stopCurrentGame();
+  openModal();
+
+  const gameId = crypto.randomUUID();
+
+  const secret = shuffleArray([1, 2, 3, 4, 5, 6]).slice(0, 4);
+
+  let selected = [];
+  let history = [];
+  let finished = false;
+
+  function slotHtml(number, status = "") {
+    if (!number) {
+      return '<div class="sequence-slot"></div>';
+    }
+
+    return `
+      <div class="sequence-slot ${status}">
+        <img src="light0${number}.png" alt="Фонарик ${number}">
+      </div>
+    `;
+  }
+
+  function render() {
+    if (finished) return;
+
+    modalBody.innerHTML = `
+      <div class="game-screen">
+        ${gameScreenHeader("Угадай последовательность")}
+
+        <p class="game-instructions">
+          Выберите четыре разных фонарика.
+        </p>
+
+        <div class="sequence-row">
+          ${[0, 1, 2, 3].map((index) =>
+            slotHtml(selected[index])
+          ).join("")}
+        </div>
+
+        <div class="light-options">
+          ${[1, 2, 3, 4, 5, 6].map((number) => `
+            <button
+              class="light-option"
+              type="button"
+              data-light="${number}"
+              ${selected.includes(number) ? "disabled" : ""}
+            >
+              <img src="light0${number}.png" alt="Фонарик ${number}">
+            </button>
+          `).join("")}
+        </div>
+
+        <div class="modal-actions">
+          <button
+            id="sequence-clear"
+            class="gold-button"
+            type="button"
+          >
+            Очистить
+          </button>
+
+          <button
+            id="sequence-check"
+            class="gold-button"
+            type="button"
+            ${selected.length === 4 ? "" : "disabled"}
+          >
+            Проверить
+          </button>
+        </div>
+
+        <div class="sequence-history">
+          ${history.map((attempt) => `
+            <div class="sequence-row">
+              ${attempt.map((item) =>
+                slotHtml(item.number, item.status)
+              ).join("")}
+            </div>
+          `).join("")}
+        </div>
+      </div>
+    `;
+
+    modalBody.querySelector(".js-back-to-games")
+      .addEventListener("click", openGamesMenu);
+
+    modalBody.querySelectorAll("[data-light]").forEach((button) => {
+      button.addEventListener("click", () => {
+        if (selected.length >= 4) return;
+
+        const number = Number(button.dataset.light);
+
+        if (!selected.includes(number)) {
+          selected.push(number);
+        }
+
+        render();
+      });
+    });
+
+    modalBody.querySelector("#sequence-clear")
+      .addEventListener("click", () => {
+        selected = [];
+        render();
+      });
+
+    modalBody.querySelector("#sequence-check")
+      .addEventListener("click", checkAttempt);
+  }
+
+  function checkAttempt() {
+    if (selected.length !== 4 || finished) return;
+
+    const attempt = selected.map((number, index) => {
+      let status = "absent";
+
+      if (secret[index] === number) {
+        status = "correct";
+      } else if (secret.includes(number)) {
+        status = "present";
+      }
+
+      return { number, status };
+    });
+
+    const solved = attempt.every(
+      (item) => item.status === "correct"
+    );
+
+    if (solved) {
+      finished = true;
+
+      showGameResult({
+        gameId,
+        gameType: "sequence",
+        requestedAmount: 40,
+        resultText: "Последовательность угадана.",
+        replay: startSequenceGame
+      });
+
+      return;
+    }
+
+    history.unshift(attempt);
+    selected = [];
+    render();
+  }
+
+  gameCleanup = () => {
+    finished = true;
+  };
+
+  render();
+}
+
+
+/*
+  ============================================================
+  ИГРА 3. НАЙДИ ПАРУ
+  ============================================================
+*/
+
+function startPairsGame() {
+  stopCurrentGame();
+  openModal();
+
+  const gameId = crypto.randomUUID();
+  const duration = EXTRA_CONFIG.gameDurationSeconds;
+
+  const cards = shuffleArray([
+    1, 1,
+    2, 2,
+    3, 3,
+    4, 4,
+    5, 5,
+    6, 6
+  ]).map((value, index) => ({
+    index,
+    value,
+    matched: false,
+    open: false
+  }));
+
+  let opened = [];
+  let foundPairs = 0;
+  let locked = false;
+  let active = true;
+  let mismatchTimeout = 0;
+  let timerId = 0;
+
+  const startTime = performance.now();
+
+  modalBody.innerHTML = `
+    <div class="game-screen">
+      ${gameScreenHeader("Найди пару")}
+
+      <div class="game-top">
+        <span>Пары: <span id="pairs-count">0</span> / 6</span>
+        <span>⏱ <span id="pairs-time">${duration}</span></span>
+      </div>
+
+      <div id="pairs-grid" class="pairs-grid"></div>
+    </div>
+  `;
+
+  modalBody.querySelector(".js-back-to-games")
+    .addEventListener("click", openGamesMenu);
+
+  const grid = document.getElementById("pairs-grid");
+  const countElement = document.getElementById("pairs-count");
+  const timeElement = document.getElementById("pairs-time");
+
+  function renderCards() {
+    grid.innerHTML = cards.map((card) => {
+      const file = card.open || card.matched
+        ? `card0${card.value}.png`
+        : "card07.png";
+
+      return `
+        <button
+          class="pair-card"
+          type="button"
+          data-card="${card.index}"
+          ${card.matched ? "disabled" : ""}
+          aria-label="Карта ${card.index + 1}"
+        >
+          <img src="${file}" alt="">
+        </button>
+      `;
+    }).join("");
+
+    grid.querySelectorAll("[data-card]").forEach((button) => {
+      button.addEventListener("click", () => {
+        openCard(Number(button.dataset.card));
+      });
+    });
+  }
+
+  function finish() {
+    if (!active) return;
+
+    active = false;
+
+    showGameResult({
+      gameId,
+      gameType: "pairs",
+      requestedAmount: foundPairs * 10,
+      resultText: `Найдено пар: ${foundPairs}.`,
+      replay: startPairsGame
+    });
+  }
+
+  function openCard(index) {
+    if (!active || locked) return;
+
+    if ((performance.now() - startTime) / 1000 >= duration) {
+      finish();
+      return;
+    }
+
+    const card = cards[index];
+
+    if (!card || card.open || card.matched) return;
+
+    card.open = true;
+    opened.push(card);
+    renderCards();
+
+    if (opened.length < 2) return;
+
+    const [first, second] = opened;
+
+    if (first.value === second.value) {
+      first.matched = true;
+      second.matched = true;
+      opened = [];
+      foundPairs++;
+
+      countElement.textContent = String(foundPairs);
+      renderCards();
+
+      if (foundPairs === 6) {
+        finish();
+      }
+
+      return;
+    }
+
+    locked = true;
+
+    mismatchTimeout = setTimeout(() => {
+      if (!active) return;
+
+      first.open = false;
+      second.open = false;
+      opened = [];
+      locked = false;
+
+      renderCards();
+    }, 800);
+  }
+
+  function updateTimer() {
+    if (!active) return;
+
+    const elapsed = (performance.now() - startTime) / 1000;
+    const remaining = Math.max(0, Math.ceil(duration - elapsed));
+
+    timeElement.textContent = String(remaining);
+
+    if (elapsed >= duration) {
+      finish();
+    }
+  }
+
+  gameCleanup = () => {
+    active = false;
+    clearInterval(timerId);
+    clearTimeout(mismatchTimeout);
+  };
+
+  renderCards();
+  timerId = setInterval(updateTimer, 200);
+}
+
+
+/*
+  ============================================================
+  ИГРА 4. МАЯТНИК
+  ============================================================
+*/
+
+function startPendulumGame() {
+  stopCurrentGame();
+  openModal();
+
+  const gameId = crypto.randomUUID();
+
+  let active = true;
+  let manualMode = false;
+  let usedCode = false;
+
+  let angle = 0;
+  let phase = 0;
+  let previousTime = performance.now();
+  let frameId = 0;
+
+  modalBody.innerHTML = `
+    <div class="game-screen">
+      ${gameScreenHeader("Маятник")}
+
+      <p class="game-instructions">
+        Остановите маятник в центральной полосе.
+      </p>
+
+      <div id="pendulum-field" class="pendulum-field">
+        <img class="clock-face" src="clock01.png" alt="Циферблат">
+
+        <div class="pendulum-target" aria-hidden="true"></div>
+
+        <img
+          id="pendulum-arm"
+          class="pendulum-arm"
+          src="clock02.png"
+          alt="Маятник"
+        >
+      </div>
+
+      <div class="modal-actions">
+        <button
+          id="stop-pendulum"
+          class="gold-button"
+          type="button"
+        >
+          Остановить
+        </button>
+      </div>
+
+      <div class="secret-code-row">
+        <input
+          id="secret-code"
+          type="text"
+          placeholder="Ввести секретный код"
+          autocomplete="off"
+        >
+
+        <button
+          id="secret-button"
+          class="green-button"
+          type="button"
+          aria-label="Подтвердить код"
+        >
+          ✓
+        </button>
+      </div>
+
+      <p id="pendulum-message" class="message"></p>
+    </div>
+  `;
+
+  modalBody.querySelector(".js-back-to-games")
+    .addEventListener("click", openGamesMenu);
+
+  const field = document.getElementById("pendulum-field");
+  const arm = document.getElementById("pendulum-arm");
+  const stopButton = document.getElementById("stop-pendulum");
+  const secretButton = document.getElementById("secret-button");
+  const secretInput = document.getElementById("secret-code");
+  const message = document.getElementById("pendulum-message");
+
+  function draw() {
+    arm.style.transform = `translateX(-50%) rotate(${angle}deg)`;
+  }
+
+  function finish() {
+    if (!active) return;
+
+    active = false;
+
+    const hit = Math.abs(angle) <= 7;
+
+    const ordinaryReward = hit ? 30 : 10;
+    const requestedAmount = ordinaryReward + (usedCode ? 15 : 0);
+
+    showGameResult({
+      gameId,
+      gameType: "pendulum",
+      requestedAmount,
+      resultText: hit
+        ? "Попадание в центральный диапазон."
+        : "Маятник остановился вне центрального диапазона.",
+      replay: startPendulumGame
+    });
+  }
+
+  function tick(now) {
+    if (!active) return;
+
+    const delta = Math.min((now - previousTime) / 1000, 0.1);
+    previousTime = now;
+
+    if (!manualMode) {
+      const speed =
+        11.0 + 1.3 * Math.sin(now / 1500);
+
+      phase += delta * speed;
+      angle = Math.sin(phase) * 35;
+      draw();
+    }
+
+    frameId = requestAnimationFrame(tick);
+  }
+
+  stopButton.addEventListener("click", () => {
+    if (!manualMode) {
+      finish();
+    }
+  });
+
+  secretButton.addEventListener("click", () => {
+    if (!manualMode) {
+      const code = secretInput.value.trim().toLowerCase();
+
+      if (code !== "ящерка") {
+        message.textContent = "Код не подошёл.";
+        return;
+      }
+
+      manualMode = true;
+      usedCode = true;
+
+      stopButton.disabled = true;
+      secretInput.disabled = true;
+
+      message.textContent =
+        "Перетащите маятник и нажмите зелёную кнопку.";
+
+      return;
+    }
+
+    finish();
+  });
+
+  function dragPendulum(event) {
+    if (!manualMode || !active) return;
+
+    const rect = field.getBoundingClientRect();
+
+    const pivotX = rect.left + rect.width / 2;
+    const pivotY = rect.top + 35;
+
+    const dx = event.clientX - pivotX;
+    const dy = Math.max(1, event.clientY - pivotY);
+
+    angle = Math.atan2(-dx, dy) * 180 / Math.PI;
+    angle = Math.max(-35, Math.min(35, angle));
+
+    draw();
+  }
+
+  field.addEventListener("pointerdown", (event) => {
+    if (!manualMode) return;
+
+    field.setPointerCapture(event.pointerId);
+    dragPendulum(event);
+  });
+
+  field.addEventListener("pointermove", (event) => {
+    if (
+      manualMode &&
+      field.hasPointerCapture(event.pointerId)
+    ) {
+      dragPendulum(event);
+    }
+  });
+
+  gameCleanup = () => {
+    active = false;
+    cancelAnimationFrame(frameId);
+  };
+
+  draw();
+  frameId = requestAnimationFrame(tick);
+}
+
   ============================================================
   ИГРА 2. УГАДАЙ ПОСЛЕДОВАТЕЛЬНОСТЬ
   ============================================================
