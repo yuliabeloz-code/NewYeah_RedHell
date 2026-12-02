@@ -1087,15 +1087,14 @@ body.bedroom-night {
 }
 
 /* ============================================================
-   Меню игр: новый макет
+   Меню игр: новый макет (игры слева, магазин Санты справа)
    ============================================================ */
 
 .games-menu {
   min-height: 360px;
   padding: 15px;
   border-radius: 8px;
-  background:
-    #302017 url("games01.png") center / cover no-repeat;
+  background: #302017 url("games01.png") center / cover no-repeat;
 }
 
 .games-menu-inner {
@@ -1131,17 +1130,13 @@ body.bedroom-night {
   display: block;
   width: 100%;
   padding: 12px 14px;
-
   border: 1px solid #d7b76b;
   border-radius: 10px;
-
   background: rgba(234, 215, 176, 0.55);
   color: #2b1c10;
-
   font: inherit;
   font-weight: 700;
   text-align: left;
-
   cursor: pointer;
   transition: background 0.15s ease, transform 0.15s ease;
 }
@@ -1174,7 +1169,6 @@ body.bedroom-night {
   margin-bottom: 10px;
   padding-bottom: 6px;
   border-bottom: 1px solid #d7b76b;
-
   font-weight: 700;
   font-size: 16px;
   text-align: center;
@@ -1202,4 +1196,35 @@ body.bedroom-night {
 
 .santa-shop-button {
   text-align: center;
+}
+
+.santa-shop-card {
+  margin: 12px 0;
+  padding: 12px;
+  border: 1px solid #d7b76b;
+  border-radius: 8px;
+  background: rgba(0, 0, 0, 0.5);
+  text-align: center;
+}
+
+.santa-shop-card h3 {
+  margin: 0 0 8px;
+}
+
+/* Переопределение старого navigation без ошибки */
+.navigation {
+  position: fixed;
+  z-index: 10;
+  left: 50%;
+  bottom: max(20px, env(safe-area-inset-bottom));
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 20px;
+  width: max-content;
+  padding: 8px;
+  border: 1px solid #d7b76b;
+  border-radius: 20px;
+  background: transparent;
+  transform: translateX(-50%);
 }
