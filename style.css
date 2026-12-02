@@ -190,15 +190,6 @@ body.bedroom-night {
   align-items: center;
   gap: 20px;
 
-  width: max-content;
-  padding: 8px;
-  border: 1px solid #d7b76b;
-  border-radius: 20px;
-  background: transparent;
-
-  transform: translateX(-50%);
-}
-
 .navigation button {
   box-sizing: border-box;
   width: 100px;
@@ -1084,4 +1075,122 @@ body.bedroom-night {
   max-height: 350px;
   object-fit: contain;
   margin: 15px auto;
+}
+
+/* ============================================================
+   Меню игр: новый макет
+   ============================================================ */
+
+.games-menu {
+  min-height: 360px;
+  padding: 15px;
+  border-radius: 8px;
+  background:
+    #302017 url("games01.png") center / cover no-repeat;
+}
+
+.games-menu-inner {
+  display: grid;
+  grid-template-columns: 2fr 1fr;
+  gap: 12px;
+  align-items: start;
+}
+
+@media (max-width: 520px) {
+  .games-menu-inner {
+    grid-template-columns: 1fr;
+  }
+}
+
+.games-menu-title {
+  margin: 0 0 10px;
+  text-align: left;
+}
+
+.games-menu-left {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+}
+
+.games-menu-right {
+  min-width: 0;
+}
+
+.game-button {
+  display: block;
+  width: 100%;
+  padding: 12px 14px;
+
+  border: 1px solid #d7b76b;
+  border-radius: 10px;
+
+  background: rgba(234, 215, 176, 0.55);
+  color: #2b1c10;
+
+  font: inherit;
+  font-weight: 700;
+  text-align: left;
+
+  cursor: pointer;
+  transition: background 0.15s ease, transform 0.15s ease;
+}
+
+.game-button:hover:not(:disabled) {
+  background: rgba(234, 215, 176, 0.75);
+}
+
+.game-button:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
+.game-button:disabled {
+  cursor: not-allowed;
+  opacity: 0.45;
+}
+
+.games-candy {
+  margin-top: 6px;
+}
+
+.santa-shop-panel {
+  padding: 10px;
+  border-radius: 10px;
+  background: rgba(0, 0, 0, 0.55);
+  color: #fff5d6;
+}
+
+.santa-shop-title {
+  margin-bottom: 10px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid #d7b76b;
+
+  font-weight: 700;
+  font-size: 16px;
+  text-align: center;
+}
+
+.santa-shop-item {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.santa-shop-item-name {
+  font-weight: 700;
+  font-size: 14px;
+  text-align: center;
+}
+
+.santa-shop-item-price {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  font-size: 15px;
+}
+
+.santa-shop-button {
+  text-align: center;
 }
