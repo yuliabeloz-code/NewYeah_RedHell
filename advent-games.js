@@ -393,15 +393,35 @@ renderBedroom = async function () {
   `;
 
   document.getElementById("open-games").addEventListener("click", openGamesMenu);
-  document.getElementById("open-letter").addEventListener("click", () => {
-    if (typeof isLetterPeriodOpen === "function" && !isLetterPeriodOpen()) return;
-    if (typeof openElfLetter === "function") openElfLetter();
+    document.getElementById("open-letter").addEventListener("click", () => {
+    // Проверяем период, если функция доступна
+    if (typeof window.isLetterPeriodOpen === "function" && !window.isLetterPeriodOpen()) {
+      return;
+    }
+    // Вызываем глобальную функцию
+    if (typeof window.openElfLetter === "function") {
+      window.openElfLetter();
+    } else {
+      console.error("Функция openElfLetter не найдена");
+    }
   });
+
   document.getElementById("open-stars").addEventListener("click", () => {
-    if (typeof extraAvailable === "function" && typeof SANTA_STARS_CONFIG !== "undefined" && !extraAvailable(SANTA_STARS_CONFIG.starsAvailableFrom)) return;
-    if (typeof openStars === "function") openStars();
+    // Проверяем дату, если функция доступна
+    if (
+      typeof window.extraAvailable === "function" &&
+      typeof window.SANTA_STARS_CONFIG !== "undefined" &&
+      !window.extraAvailable(window.SANTA_STARS_CONFIG.starsAvailableFrom)
+    ) {
+      return;
+    }
+    // Вызываем глобальную функцию
+    if (typeof window.openStars === "function") {
+      window.openStars();
+    } else {
+      console.error("Функция openStars не найдена");
+    }
   });
-};
   
 /*
   ============================================================
