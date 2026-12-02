@@ -179,14 +179,6 @@ body.bedroom-night {
   transform: translateX(-50%);
 }
 
-width: max-content;
-  border: 1px solid #d7b76b;
-  border-radius: 20px;
-  background: transparent;
-
-  transform: translateX(-50%);
-}
-
 .navigation {
   position: fixed;
   z-index: 10;
