@@ -260,7 +260,7 @@ function renderSantaShop(shop) {
   ============================================================
 */
 
-async function openElfLetter() {
+window.openElfLetter = async function () {
   if (!isLetterPeriodOpen()) return;
 
   openModal();
@@ -535,7 +535,7 @@ function renderElfLetter(letterState) {
   ============================================================
 */
 
-async function openStars() {
+window.openStars = async function () {
   if (!extraAvailable(SANTA_STARS_CONFIG.starsAvailableFrom)) {
         return;
   }
