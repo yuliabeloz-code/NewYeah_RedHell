@@ -220,8 +220,7 @@ function showGameResult({
   }
 
   replayButton.addEventListener("click", replay);
-  backButton.addEventListener("click", window.openGamesMenu());
-
+  backButton.addEventListener("click", () => window.openGamesMenu());
   let sending = false;
 
   async function submitReward() {
@@ -410,8 +409,7 @@ renderBedroom = async function () {
     }
   });
 
-  document.getElementById("open-stars").addEventListener("click", () => {
-    // Проверяем дату, если функция доступна
+    document.getElementById("open-stars").addEventListener("click", () => {
     if (
       typeof window.extraAvailable === "function" &&
       typeof window.SANTA_STARS_CONFIG !== "undefined" &&
@@ -419,14 +417,15 @@ renderBedroom = async function () {
     ) {
       return;
     }
-    // Вызываем глобальную функцию
+
     if (typeof window.openStars === "function") {
       window.openStars();
     } else {
       console.error("Функция openStars не найдена");
     }
   });
-  
+};  
+
 /*
   ============================================================
   МЕНЮ ИГР
@@ -671,7 +670,7 @@ function startCatchGame() {
 
         const btn = modalBody.querySelector(".js-back-to-games");
         if (btn) {
-          btn.addEventListener("click", openGamesMenu);
+          btn.addEventListener("click", window.openGamesMenu);
         }
       } catch (fallbackError) {
         console.error("[catch] fallback render FAILED:", fallbackError);
@@ -844,7 +843,7 @@ function startSequenceGame() {
     `;
 
     modalBody.querySelector(".js-back-to-games")
-      .addEventListener("click", openGamesMenu);
+      .addEventListener("click", window.openGamesMenu);
 
     modalBody.querySelectorAll("[data-light]").forEach((button) => {
       button.addEventListener("click", () => {
@@ -966,7 +965,7 @@ function startPairsGame() {
   `;
 
   modalBody.querySelector(".js-back-to-games")
-    .addEventListener("click", openGamesMenu);
+    .addEventListener("click", window.openGamesMenu);
 
   const grid = document.getElementById("pairs-grid");
   const countElement = document.getElementById("pairs-count");
@@ -1161,7 +1160,7 @@ function startPendulumGame() {
   `;
 
   modalBody.querySelector(".js-back-to-games")
-    .addEventListener("click", openGamesMenu);
+    .addEventListener("click", window.openGamesMenu);
 
   const field = document.getElementById("pendulum-field");
   const arm = document.getElementById("pendulum-arm");
