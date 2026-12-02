@@ -252,7 +252,7 @@ function renderSantaShop(shop) {
 
   const owned = Boolean(shop.card_owned);
   const balance = Number(shop.balance);
-  const price = Number(shop.card_price || 2027);
+  const price = 2027;
 
   modalBody.innerHTML = `
     <div class="santa-shop">
@@ -270,42 +270,44 @@ function renderSantaShop(shop) {
         </p>
       </div>
 
-      <h2>Уникальная карта</h2>
+      <div class="santa-shop-card">
+        <h3>Эксклюзивная карта</h3>
 
-      ${
-        owned
-          ? `
-            <p>Карта куплена.</p>
+        ${
+          owned
+            ? `
+              <p>Карта куплена.</p>
 
-            <button
-              id="show-ticket"
-              class="gold-button"
-              type="button"
-            >
-              Показать билет
-            </button>
-          `
-          : `
-            <p>Стоимость: ${price} конфет.</p>
+              <button
+                id="show-ticket"
+                class="gold-button"
+                type="button"
+              >
+                Показать билет
+              </button>
+            `
+            : `
+              <p>Стоимость: ${price} конфет.</p>
 
-            <button
-              id="buy-card"
-              class="gold-button"
-              type="button"
-              ${balance < price ? "disabled" : ""}
-            >
-              Купить карту
-            </button>
+              <button
+                id="buy-card"
+                class="gold-button"
+                type="button"
+                ${balance < price ? "disabled" : ""}
+              >
+                Купить карту
+              </button>
 
-            ${
-              balance < price
-                ? `<p class="message">
-                     Не хватает ${price - balance} конфет.
-                   </p>`
-                : ""
-            }
-          `
-      }
+              ${
+                balance < price
+                  ? `<p class="message">
+                       Не хватает ${price - balance} конфет.
+                     </p>`
+                  : ""
+              }
+            `
+        }
+      </div>
 
       <div id="shop-message" class="message"></div>
 
@@ -343,7 +345,8 @@ function renderSantaShop(shop) {
         const result = await api("buy_santa_card", {
           localDate: localDateString()
         });
-                if (!message.isConnected) return;
+
+        if (!message.isConnected) return;
 
         if (result.purchase.insufficient_funds) {
           message.textContent =
@@ -353,10 +356,6 @@ function renderSantaShop(shop) {
           return;
         }
 
-        /*
-          Покупка идемпотентна: повторный запрос не спишет
-          конфеты второй раз.
-        */
         await openSantaShop();
       } catch (error) {
         if (!message.isConnected) return;
@@ -370,36 +369,6 @@ function renderSantaShop(shop) {
     });
   }
 }
-
-function showSantaTicket() {
-  modalBody.innerHTML = `
-    <div class="santa-shop">
-      <h2>Ваш билет</h2>
-
-      <img
-        class="ticket-image"
-        src="biletik.png"
-        alt="Билет на уникальную карту"
-      >
-
-      <p>
-        Покажите этот билет администратору в личных сообщениях.
-      </p>
-
-      <button
-        id="ticket-back"
-        class="gold-button"
-        type="button"
-      >
-        В магазин
-      </button>
-    </div>
-  `;
-
-  document.getElementById("ticket-back")
-    .addEventListener("click", openSantaShop);
-}
-
 
 /*
   ============================================================
