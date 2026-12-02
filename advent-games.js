@@ -272,7 +272,26 @@ function showGameResult({
   submitReward();
 }
 
+// Переопределяем рендер страниц, чтобы использовать новые версии
+window.renderPage = function () {
+  clearBedroomBackground();
 
+  if (!state.profile) {
+    renderStart();
+    return;
+  }
+
+  document.body.classList.remove("start-screen");
+  navigation.classList.remove("hidden");
+
+  if (currentPage === "bedroom") {
+    renderBedroom();
+  } else if (currentPage === "advent") {
+    renderAdvent();
+  } else {
+    renderHome();
+  }
+};
 /*
   ============================================================
   АДВЕНТ-КАЛЕНДАРЬ
