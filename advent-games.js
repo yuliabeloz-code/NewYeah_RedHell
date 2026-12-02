@@ -220,7 +220,7 @@ function showGameResult({
   }
 
   replayButton.addEventListener("click", replay);
-  backButton.addEventListener("click", openGamesMenu);
+  backButton.addEventListener("click", window.openGamesMenu());
 
   let sending = false;
 
@@ -392,7 +392,11 @@ renderBedroom = async function () {
     </div>
   `;
 
-  document.getElementById("open-games").addEventListener("click", openGamesMenu);
+  document.getElementById("open-games").addEventListener("click", () => {
+  if (typeof window.openGamesMenu === "function") {
+    window.openGamesMenu();
+  }
+});
     document.getElementById("open-letter").addEventListener("click", () => {
     // Проверяем период, если функция доступна
     if (typeof window.isLetterPeriodOpen === "function" && !window.isLetterPeriodOpen()) {
@@ -429,7 +433,7 @@ renderBedroom = async function () {
   ============================================================
 */
 
-function openGamesMenu() {
+window.openGamesMenu = function () {
   stopCurrentGame();
 
   if (!extraAvailable(EXTRA_CONFIG.gamesAvailableFrom)) return;
@@ -567,7 +571,7 @@ function startCatchGame() {
   `;
 
   modalBody.querySelector(".js-back-to-games")
-    .addEventListener("click", openGamesMenu);
+    .addEventListener("click", window.openGamesMenu);
 
   const field = document.getElementById("catch-field");
   const basket = document.getElementById("catch-basket");
