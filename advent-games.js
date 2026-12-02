@@ -372,13 +372,9 @@ renderBedroom = async function () {
     : 'url("roomnight.jpg")';
 
   app.innerHTML = `
-    <h1>Личная комната</h1>
-
-    <div id="bedroom-candy">
-      <p class="message">Загрузка баланса…</p>
-    </div>
-
-    <div class="room-actions">
+  <h1>Личная комната</h1>
+  
+  <div class="room-actions">
       <button
         id="open-games"
         class="room-action"
@@ -416,30 +412,13 @@ renderBedroom = async function () {
       </button>
     </div>
   `;
-
-  const candyContainer = document.getElementById("bedroom-candy");
-
-  document.getElementById("open-games")
+document.getElementById("open-games")
     .addEventListener("click", () => {
       if (!extraAvailable(EXTRA_CONFIG.gamesAvailableFrom)) return;
       openGamesMenu();
     });
-
-  try {
-    const candy = await loadCandyState();
-
-    if (!candyContainer.isConnected) return;
-
-    candyContainer.innerHTML = candySummaryHtml(candy);
-  } catch (error) {
-    if (!candyContainer.isConnected) return;
-
-    candyContainer.innerHTML = `
-      <p class="message">${escapeHtml(error.message)}</p>
-    `;
-  }
 };
-
+  
 
 /*
   ============================================================
@@ -456,54 +435,74 @@ function openGamesMenu() {
 
   modalBody.innerHTML = `
     <div class="games-menu">
-      <h2>Игры</h2>
+      <div class="games-menu-inner">
 
-      <div id="games-candy"></div>
+        <div class="games-menu-left">
+          <h2 class="games-menu-title">Игры</h2>
 
-      <div class="games-columns">
-        <div class="games-list">
-          <button
-            id="game-catch"
-            class="gold-button"
-            type="button"
-          >
-            Поймать подарок
-          </button>
+          <div class="games-list">
+            <button
+              id="game-catch"
+              class="game-button"
+              type="button"
+            >
+              Поймать подарок
+            </button>
 
-          <button
-            id="game-sequence"
-            class="gold-button"
-            type="button"
-          >
-            Угадай последовательность
-          </button>
+            <button
+              id="game-sequence"
+              class="game-button"
+              type="button"
+            >
+              Угадай последовательность
+            </button>
 
-          <button
-            id="game-pairs"
-            class="gold-button"
-            type="button"
-          >
-            Найди пару
-          </button>
+            <button
+              id="game-pairs"
+              class="game-button"
+              type="button"
+            >
+              Найди пару
+            </button>
 
-          <button
-            id="game-pendulum"
-            class="gold-button"
-            type="button"
-          >
-            Маятник
-          </button>
+            <button
+              id="game-pendulum"
+              class="game-button"
+              type="button"
+            >
+              Маятник
+            </button>
+          </div>
+
+          <div id="games-candy" class="games-candy"></div>
         </div>
 
-        <div class="shop-panel">
-          <button
-            class="gold-button"
-            type="button"
-            id="santa-shop"
-          >
-            Магазин Санты
-          </button>
-        </div>
+        <aside class="games-menu-right">
+          <div class="santa-shop-panel">
+            <div class="santa-shop-title">Магазин Санты</div>
+
+            <div class="santa-shop-item">
+              <div class="santa-shop-item-name">
+                Эксклюзивная карта
+              </div>
+
+              <div class="santa-shop-item-price">
+                <img src="candy.png" alt="" class="candy-icon">
+                <span>2027</span>
+              </div>
+
+              <button
+                id="santa-shop"
+                class="game-button santa-shop-button"
+                type="button"
+                disabled
+              >
+                Перейти
+              </button>
+            </div>
+          </div>
+        </aside>
+
       </div>
     </div>
   `;
@@ -536,7 +535,6 @@ function openGamesMenu() {
       }
     });
 }
-
 
 /*
   ============================================================
