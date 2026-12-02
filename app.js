@@ -3,25 +3,14 @@
 */
 
 const CONFIG = {
-  // Укажите адрес вашей Edge Function:
   apiUrl: "https://egpenpcljhhicmngdgqv.supabase.co/functions/v1/mini-app",
 
-  /*
-    Даты проверяются по местному времени устройства.
-
-    Формат:
-    "ГГГГ-ММ-ДДTЧЧ:ММ:СС"
-
-    Например:
-    "2026-12-03T00:00:00"
-  */
   treeAvailableFrom: "2026-11-20T00:00:00",
   musicAvailableFrom: "2026-11-20T00:00:00",
   predictionAvailableFrom: "2026-11-20T00:00:00",
 
   backgroundMusic: "background.mp3",
 
-  // Добавляйте или удаляйте песни здесь.
   songs: [
     { title: "Песня 1", file: "music01.mp3", image: "vinyl01.png" },
     { title: "Песня 2", file: "music02.mp3", image: "vinyl02.png" }
@@ -106,9 +95,7 @@ async function api(action, data = {}) {
 
   const response = await fetch(CONFIG.apiUrl, {
     method: "POST",
-    headers: {
-      "Content-Type": "application/json"
-    },
+    headers: { "Content-Type": "application/json" },
     body: JSON.stringify({
       action,
       initData: tg.initData,
@@ -127,7 +114,6 @@ async function api(action, data = {}) {
 
 async function uploadToy(file, position) {
   const form = new FormData();
-
   form.append("action", "upload_decoration");
   form.append("initData", tg.initData);
   form.append("file", file);
@@ -191,17 +177,8 @@ function renderStart() {
   app.innerHTML = `
     <section class="start">
       <h1>Назови своё имя, чертёнок</h1>
-
-      <input
-        id="name-input"
-        maxlength="50"
-        autocomplete="name"
-        placeholder="Твоё имя"
-      >
-
-      <button id="open-door" class="gold-button" type="button">
-        Открыть дверь
-      </button>
+      <input id="name-input" maxlength="50" autocomplete="name" placeholder="Твоё имя">
+      <button id="open-door" class="gold-button" type="button">Открыть дверь</button>
     </section>
   `;
 
@@ -209,7 +186,6 @@ function renderStart() {
   const button = document.getElementById("open-door");
 
   if (hasProfile) {
-    // При необходимости замените name на настоящее название поля.
     input.value = state.profile.name ?? "";
     input.readOnly = true;
   }
@@ -233,13 +209,18 @@ function renderStart() {
       startBackgroundMusic();
 
       currentPage = "home";
-      renderPage();
+      if (typeof window.renderPage === "function") {
+        window.renderPage();
+      } else {
+        renderPage();
+      }
     } catch (error) {
       showError(error.message);
       button.disabled = false;
     }
   });
 }
+
 function treeMarkup() {
   const toys = state.decorations.map((toy) => `
     <img
@@ -261,7 +242,6 @@ function treeMarkup() {
 }
 
 function renderHome() {
-
   const treeEnabled = availableFrom(CONFIG.treeAvailableFrom);
   const musicEnabled = availableFrom(CONFIG.musicAvailableFrom);
   const predictionEnabled = availableFrom(CONFIG.predictionAvailableFrom);
@@ -299,11 +279,7 @@ function renderHome() {
 
     ${predictionEnabled ? `
       <div class="prediction-row">
-        <button
-          id="prediction-button"
-          class="prediction-image-button"
-          type="button"
-        >
+        <button id="prediction-button" class="prediction-image-button" type="button">
           <span>Получить предсказание</span>
         </button>
       </div>
@@ -324,8 +300,8 @@ function clearBedroomBackground() {
   document.body.classList.remove("bedroom-day", "bedroom-night");
   document.body.style.backgroundImage = "";
 }
-function setBedroomBackground() {
 
+function setBedroomBackground() {
   if (isDaytime()) {
     document.body.classList.add("bedroom-day");
   } else {
@@ -334,7 +310,7 @@ function setBedroomBackground() {
 }
 
 function renderBedroom() {
-  // Переопределяется в advent-games.js
+  // Базовый вариант. Переопределяется в advent-games.js.
 }
 
 function renderPage() {
@@ -359,13 +335,18 @@ function renderPage() {
 
 navigation.addEventListener("click", (event) => {
   const button = event.target.closest("[data-page]");
-
   if (!button) return;
 
   currentPage = button.dataset.page;
   closeModal();
-  renderPage();
+
+  if (typeof window.renderPage === "function") {
+    window.renderPage();
+  } else {
+    renderPage();
+  }
 });
+
 /*
   ==================== ЁЛКА ====================
 */
@@ -386,25 +367,9 @@ function renderTreeModal() {
     </div>
 
     <div class="modal-actions">
-      <label class="gold-button" for="toy-file">
-        Украсить ёлку
-      </label>
-
-      <input
-        id="toy-file"
-        type="file"
-        accept="image/png"
-        class="hidden"
-      >
-
-      <button
-        id="save-toy"
-        class="gold-button"
-        type="button"
-        disabled
-      >
-        Сохранить
-      </button>
+      <label class="gold-button" for="toy-file">Украсить ёлку</label>
+      <input id="toy-file" type="file" accept="image/png" class="hidden">
+      <button id="save-toy" class="gold-button" type="button" disabled>Сохранить</button>
     </div>
   `;
 
@@ -423,7 +388,6 @@ function renderTreeModal() {
 
 function handleToySelection(event) {
   const file = event.target.files?.[0];
-
   if (!file) return;
 
   if (file.type !== "image/png" || file.size > 5 * 1024 * 1024) {
@@ -452,15 +416,8 @@ function handleToySelection(event) {
   function setPosition(clientX, clientY) {
     const rect = stage.getBoundingClientRect();
 
-    previewPosition.x = Math.max(
-      0,
-      Math.min(1, (clientX - rect.left) / rect.width)
-    );
-
-    previewPosition.y = Math.max(
-      0,
-      Math.min(1, (clientY - rect.top) / rect.height)
-    );
+    previewPosition.x = Math.max(0, Math.min(1, (clientX - rect.left) / rect.width));
+    previewPosition.y = Math.max(0, Math.min(1, (clientY - rect.top) / rect.height));
 
     preview.style.left = `${previewPosition.x * 100}%`;
     preview.style.top = `${previewPosition.y * 100}%`;
@@ -495,7 +452,11 @@ async function saveToy() {
     state.decorations = result.decorations;
 
     closeModal();
-    renderPage();
+    if (typeof window.renderPage === "function") {
+      window.renderPage();
+    } else {
+      renderPage();
+    }
   } catch (error) {
     showError(error.message);
     button.disabled = false;
@@ -505,14 +466,10 @@ async function saveToy() {
 /*
   ==================== МУЗЫКА ====================
 */
-const SONGS_PER_PAGE = 4;
 
+const SONGS_PER_PAGE = 4;
 let musicPage = 0;
 let hasSelectedSong = false;
-
-/* =========================
-   Фоновая музыка
-========================= */
 
 function startBackgroundMusic() {
   audioMode = "background";
@@ -520,24 +477,14 @@ function startBackgroundMusic() {
   audio.volume = 0.2;
   audio.loop = true;
 
-  audio.play().catch(() => {
-    // Некоторые устройства запрещают автозапуск.
-  });
+  audio.play().catch(() => {});
 }
-
-/* =========================
-   Воспроизведение песен
-========================= */
 
 function playSong(index) {
   const songs = CONFIG.songs;
-
   if (!songs || !songs.length) return;
 
-  songIndex = (
-    (index % songs.length) + songs.length
-  ) % songs.length;
-
+  songIndex = ((index % songs.length) + songs.length) % songs.length;
   hasSelectedSong = true;
   audioMode = "playlist";
 
@@ -545,14 +492,9 @@ function playSong(index) {
   audio.volume = 0.7;
   audio.src = songs[songIndex].file;
 
-  // При переключении песни показываем страницу с её пластинкой.
   musicPage = Math.floor(songIndex / SONGS_PER_PAGE);
 
-  // Обновляем окно, только если сейчас открыт экран музыки.
-  if (
-    !modal.classList.contains("hidden") &&
-    modalBody.querySelector("#music-screen")
-  ) {
+  if (!modal.classList.contains("hidden") && modalBody.querySelector("#music-screen")) {
     renderMusicModal();
   }
 
@@ -562,20 +504,12 @@ function playSong(index) {
   });
 }
 
-/* =========================
-   Открытие окна музыки
-========================= */
-
 function openMusic() {
   if (!availableFrom(CONFIG.musicAvailableFrom)) return;
 
   openModal();
   renderMusicModal();
 }
-
-/* =========================
-   Отображение окна музыки
-========================= */
 
 function renderMusicModal() {
   const songs = CONFIG.songs || [];
@@ -587,21 +521,14 @@ function renderMusicModal() {
         <p>Песен пока нет.</p>
       </div>
     `;
-
     return;
   }
 
   const pageCount = Math.ceil(songs.length / SONGS_PER_PAGE);
-
-  musicPage = (
-    (musicPage % pageCount) + pageCount
-  ) % pageCount;
+  musicPage = ((musicPage % pageCount) + pageCount) % pageCount;
 
   const startIndex = musicPage * SONGS_PER_PAGE;
-  const pageSongs = songs.slice(
-    startIndex,
-    startIndex + SONGS_PER_PAGE
-  );
+  const pageSongs = songs.slice(startIndex, startIndex + SONGS_PER_PAGE);
 
   const recordsHtml = pageSongs.map((song, index) => {
     const actualIndex = startIndex + index;
@@ -638,90 +565,42 @@ function renderMusicModal() {
       </div>
 
       ${
-        showPlayer
-          ? `
-            <div class="music-player">
-              <div class="player-title">
-                ${escapeHtml(songs[songIndex].title)}
-              </div>
-
-              <input
-                id="music-progress"
-                class="music-progress"
-                type="range"
-                min="0"
-                max="0"
-                value="0"
-                step="0.1"
-                aria-label="Позиция воспроизведения"
-              >
-
-              <div class="player-time">
-                <span id="music-current-time">0:00</span>
-                <span id="music-duration">0:00</span>
-              </div>
-
-              <div class="player-controls">
-                <button
-                  id="player-previous"
-                  type="button"
-                  aria-label="Предыдущая песня"
-                  title="Предыдущая песня"
-                >⏮</button>
-
-                <button
-                  id="player-toggle"
-                  type="button"
-                  aria-label="Воспроизвести"
-                  title="Воспроизвести или поставить на паузу"
-                >▶</button>
-
-                <button
-                  id="player-next"
-                  type="button"
-                                    aria-label="Следующая песня"
-                  title="Следующая песня"
-                >⏭</button>
-              </div>
+        showPlayer ? `
+          <div class="music-player">
+            <div class="player-title">${escapeHtml(songs[songIndex].title)}</div>
+            <input id="music-progress" class="music-progress" type="range" min="0" max="0" value="0" step="0.1" aria-label="Позиция воспроизведения">
+            <div class="player-time">
+              <span id="music-current-time">0:00</span>
+              <span id="music-duration">0:00</span>
             </div>
-          `
-          : ""
+            <div class="player-controls">
+              <button id="player-previous" type="button" aria-label="Предыдущая песня" title="Предыдущая песня">⏮</button>
+              <button id="player-toggle" type="button" aria-label="Воспроизвести" title="Воспроизвести или поставить на паузу">▶</button>
+              <button id="player-next" type="button" aria-label="Следующая песня" title="Следующая песня">⏭</button>
+            </div>
+          </div>
+        ` : ""
       }
 
       <div class="music-pagination">
-        <button
-          id="previous-page"
-          class="gold-button"
-          type="button"
-          aria-label="Предыдущая страница"
-        >←</button>
-
+        <button id="previous-page" class="gold-button" type="button" aria-label="Предыдущая страница">←</button>
         <span>Страница ${musicPage + 1} из ${pageCount}</span>
-
-        <button
-          id="next-page"
-          class="gold-button"
-          type="button"
-          aria-label="Следующая страница"
-        >→</button>
+        <button id="next-page" class="gold-button" type="button" aria-label="Следующая страница">→</button>
       </div>
     </div>
   `;
 
-  // Нажатие на пластинку.
   modalBody.querySelectorAll("[data-song-index]").forEach((button) => {
     button.addEventListener("click", () => {
       playSong(Number(button.dataset.songIndex));
     });
   });
 
-  // Предыдущая страница пластинок.
   modalBody.querySelector("#previous-page").addEventListener("click", () => {
     musicPage = (musicPage - 1 + pageCount) % pageCount;
     renderMusicModal();
   });
 
-  // Следующая страница пластинок.
   modalBody.querySelector("#next-page").addEventListener("click", () => {
     musicPage = (musicPage + 1) % pageCount;
     renderMusicModal();
@@ -729,17 +608,14 @@ function renderMusicModal() {
 
   if (!showPlayer) return;
 
-  // Предыдущая песня.
   modalBody.querySelector("#player-previous").addEventListener("click", () => {
     playSong(songIndex - 1);
   });
 
-  // Следующая песня.
   modalBody.querySelector("#player-next").addEventListener("click", () => {
     playSong(songIndex + 1);
   });
 
-  // Пауза и продолжение воспроизведения.
   modalBody.querySelector("#player-toggle").addEventListener("click", () => {
     if (audio.paused) {
       audio.play().catch(() => {
@@ -751,7 +627,6 @@ function renderMusicModal() {
     }
   });
 
-  // Перемотка с помощью ползунка.
   modalBody.querySelector("#music-progress").addEventListener("input", (event) => {
     if (Number.isFinite(audio.duration)) {
       audio.currentTime = Number(event.target.value);
@@ -761,16 +636,10 @@ function renderMusicModal() {
   updateMusicPlayer();
 }
 
-/* =========================
-   Обновление медиаплеера
-========================= */
-
 function formatMusicTime(seconds) {
   if (!Number.isFinite(seconds)) return "0:00";
-
   const minutes = Math.floor(seconds / 60);
   const remainingSeconds = Math.floor(seconds % 60);
-
   return `${minutes}:${String(remainingSeconds).padStart(2, "0")}`;
 }
 
@@ -778,7 +647,6 @@ function updateMusicPlayer() {
   if (audioMode !== "playlist") return;
 
   const screen = modalBody.querySelector("#music-screen");
-
   if (!screen) return;
 
   const progress = screen.querySelector("#music-progress");
@@ -788,9 +656,7 @@ function updateMusicPlayer() {
 
   if (!progress || !currentTime || !duration || !toggle) return;
 
-  const total = Number.isFinite(audio.duration)
-    ? audio.duration
-    : 0;
+  const total = Number.isFinite(audio.duration) ? audio.duration : 0;
 
   progress.max = total;
   progress.value = Math.min(audio.currentTime || 0, total);
@@ -799,16 +665,8 @@ function updateMusicPlayer() {
   duration.textContent = formatMusicTime(total);
 
   toggle.textContent = audio.paused ? "▶" : "⏸";
-
-  toggle.setAttribute(
-    "aria-label",
-    audio.paused ? "Воспроизвести" : "Пауза"
-  );
+  toggle.setAttribute("aria-label", audio.paused ? "Воспроизвести" : "Пауза");
 }
-
-/* =========================
-   События аудиоплеера
-========================= */
 
 audio.addEventListener("timeupdate", updateMusicPlayer);
 audio.addEventListener("loadedmetadata", updateMusicPlayer);
@@ -837,11 +695,7 @@ function openZodiacList() {
 
       <div class="zodiac-list">
         ${zodiac.map(([name], index) => `
-          <button
-            class="zodiac-button"
-            data-index="${index}"
-            type="button"
-          >
+          <button class="zodiac-button" data-index="${index}" type="button">
             ${escapeHtml(name)}
           </button>
         `).join("")}
@@ -849,34 +703,27 @@ function openZodiacList() {
     </div>
   `;
 
-  modalBody.querySelectorAll(".zodiac-button")
-    .forEach((button) => {
-      button.addEventListener("click", () => {
-        showPrediction(Number(button.dataset.index));
-      });
+  modalBody.querySelectorAll(".zodiac-button").forEach((button) => {
+    button.addEventListener("click", () => {
+      showPrediction(Number(button.dataset.index));
     });
+  });
 }
+
 function showPrediction(index) {
   const [name, file] = zodiac[index];
 
   modalBody.innerHTML = `
     <h2>${escapeHtml(name)}</h2>
 
-    <img
-      class="prediction-card"
-      src="${escapeHtml(file)}"
-      alt="Предсказание: ${escapeHtml(name)}"
-    >
+    <img class="prediction-card" src="${escapeHtml(file)}" alt="Предсказание: ${escapeHtml(name)}">
 
     <div class="modal-actions">
-      <button id="back-to-zodiac" class="gold-button" type="button">
-        Назад к знакам
-      </button>
+      <button id="back-to-zodiac" class="gold-button" type="button">Назад к знакам</button>
     </div>
   `;
 
-  document.getElementById("back-to-zodiac")
-    .addEventListener("click", openZodiacList);
+  document.getElementById("back-to-zodiac").addEventListener("click", openZodiacList);
 }
 
 /*
@@ -890,12 +737,7 @@ async function refreshDecorations() {
     const result = await api("get_decorations");
     state.decorations = result.decorations || [];
 
-    // Не перерисовываем открытое окно, чтобы не мешать
-    // пользователю перемещать новую игрушку.
-    if (
-      currentPage === "home" &&
-      modal.classList.contains("hidden")
-    ) {
+    if (currentPage === "home" && modal.classList.contains("hidden")) {
       renderHome();
     }
   } catch (error) {
@@ -907,11 +749,7 @@ async function start() {
   app.innerHTML = '<p class="message">Загрузка…</p>';
 
   if (!tg?.initData) {
-    app.innerHTML = `
-      <p class="message">
-        Откройте приложение через Telegram.
-      </p>
-    `;
+    app.innerHTML = '<p class="message">Откройте приложение через Telegram.</p>';
     return;
   }
 
@@ -919,15 +757,14 @@ async function start() {
     const result = await api("get_state");
     applyState(result);
 
-    // Показываем стартовый экран и новым, и существующим участникам.
     renderStart();
   } catch (error) {
-    app.innerHTML = `
-      <p class="message">${escapeHtml(error.message)}</p>
-    `;
+    app.innerHTML = `<p class="message">${escapeHtml(error.message)}</p>`;
   }
 }
+
 setInterval(refreshDecorations, 15000);
+
 window.addEventListener("pagehide", () => {
   audio.pause();
 });
