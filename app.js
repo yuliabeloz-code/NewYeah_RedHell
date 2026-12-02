@@ -334,25 +334,7 @@ function setBedroomBackground() {
 }
 
 function renderBedroom() {
-  setBedroomBackground();
-
-  app.innerHTML = `
-    <h1>Личная комната</h1>
-
-    <div class="task">
-      <p>Имя: ${escapeHtml(state.profile.name)}</p>
-
-      <p>
-        Конфеты:
-        ${Number(state.profile.candy_balance)}
-      </p>
-
-      <p>
-        Заработано за сохранённый день:
-        ${Number(state.profile.candy_earned_today)}
-      </p>
-    </div>
-  `;
+  // Переопределяется в advent-games.js
 }
 
 function renderPage() {
