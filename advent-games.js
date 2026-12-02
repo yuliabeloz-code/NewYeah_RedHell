@@ -441,35 +441,19 @@ function openGamesMenu() {
           <h2 class="games-menu-title">Игры</h2>
 
           <div class="games-list">
-            <button
-              id="game-catch"
-              class="game-button"
-              type="button"
-            >
+            <button id="game-catch" class="game-button" type="button">
               Поймать подарок
             </button>
 
-            <button
-              id="game-sequence"
-              class="game-button"
-              type="button"
-            >
+            <button id="game-sequence" class="game-button" type="button">
               Угадай последовательность
             </button>
 
-            <button
-              id="game-pairs"
-              class="game-button"
-              type="button"
-            >
+            <button id="game-pairs" class="game-button" type="button">
               Найди пару
             </button>
 
-            <button
-              id="game-pendulum"
-              class="game-button"
-              type="button"
-            >
+            <button id="game-pendulum" class="game-button" type="button">
               Маятник
             </button>
           </div>
@@ -482,9 +466,7 @@ function openGamesMenu() {
             <div class="santa-shop-title">Магазин Санты</div>
 
             <div class="santa-shop-item">
-              <div class="santa-shop-item-name">
-                Эксклюзивная карта
-              </div>
+              <div class="santa-shop-item-name">Эксклюзивная карта</div>
 
               <div class="santa-shop-item-price">
                 <img src="candy.png" alt="" class="candy-icon">
