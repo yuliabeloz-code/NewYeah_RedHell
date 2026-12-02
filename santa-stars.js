@@ -13,7 +13,7 @@
   и там.
 */
 
-const SANTA_STARS_CONFIG = {
+window.SANTA_STARS_CONFIG = {
   // Магазин доступен без отдельного ограничения.
   // Пример: "2026-12-01T00:00:00"
   shopAvailableFrom: null,
@@ -49,7 +49,7 @@ const SANTA_STARS_CONFIG = {
   ============================================================
 */
 
-function isLetterPeriodOpen() {
+window.isLetterPeriodOpen = function () {
   const start = new Date(
     SANTA_STARS_CONFIG.letterAvailableFrom
   ).getTime();
@@ -68,7 +68,7 @@ function isLetterPeriodOpen() {
   );
 }
 
-function isStarAvailable(number) {
+window.isStarAvailable = function (number) {
   const date = SANTA_STARS_CONFIG.starDates[number - 1];
 
   if (!date) return false;
