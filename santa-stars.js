@@ -124,7 +124,9 @@ async function openSantaShop() {
     `;
 
     document.getElementById("shop-back-after-error")
-      .addEventListener("click", openGamesMenu);
+  .addEventListener("click", () => {
+    if (typeof window.openGamesMenu === "function") window.openGamesMenu();
+  });
   }
 }
 
@@ -208,8 +210,9 @@ function renderSantaShop(shop) {
   `;
 
   document.getElementById("shop-back")
-    .addEventListener("click", openGamesMenu);
-
+  .addEventListener("click", () => {
+    if (typeof window.openGamesMenu === "function") window.openGamesMenu();
+  });
   const ticketButton = document.getElementById("show-ticket");
 
   if (ticketButton) {
