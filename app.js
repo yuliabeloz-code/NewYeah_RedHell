@@ -1,13 +1,16 @@
 /*
   ============================================================
-  НАСТРОЙКИ ДАТ
+  ДАТЫ ДОСТУПА К КНОПКАМ И ГОЛОВОЛОМКАМ
   ============================================================
 */
 
-const EXTRA_CONFIG = {
-  adventCellDates: [
-    "2026-11-22T00:00:00",
-    "2026-11-23T00:00:00",
+window.SANTA_STARS_CONFIG = {
+  shopAvailableFrom: null,
+  letterAvailableFrom: "2026-11-25T00:00:00",
+  letterAvailableUntil: "2026-11-29T00:00:00",
+  starsAvailableFrom: "2026-11-24T00:00:00",
+
+  starDates: [
     "2026-11-24T00:00:00",
     "2026-11-25T00:00:00",
     "2026-11-26T00:00:00",
@@ -17,1053 +20,612 @@ const EXTRA_CONFIG = {
     "2026-11-30T00:00:00",
     "2026-12-01T00:00:00",
     "2026-12-02T00:00:00",
-    "2026-12-03T00:00:00",
-    "2026-12-04T00:00:00",
-    "2026-12-05T00:00:00"
-  ],
-
-  gamesAvailableFrom: null,
-  letterAvailableFrom: null,
-  starsAvailableFrom: null,
-
-  gameDurationSeconds: 60
+    "2026-12-03T00:00:00"
+  ]
 };
 
 /*
   ============================================================
-  ОБЩИЕ ВСПОМОГАТЕЛЬНЫЕ ФУНКЦИИ
+  ПРОВЕРКИ ДАТ
   ============================================================
 */
 
-let gameCleanup = null;
+window.isLetterPeriodOpen = function () {
+  const start = new Date(SANTA_STARS_CONFIG.letterAvailableFrom).getTime();
+  const end = new Date(SANTA_STARS_CONFIG.letterAvailableUntil).getTime();
+  const now = Date.now();
 
-function extraAvailable(dateString) {
-  if (dateString === null) return true;
-  const date = new Date(dateString);
-  return Number.isFinite(date.getTime()) && Date.now() >= date.getTime();
-}
-
-function localDateString() {
-  const now = new Date();
-  const year = now.getFullYear();
-  const month = String(now.getMonth() + 1).padStart(2, "0");
-  const day = String(now.getDate()).padStart(2, "0");
-  return `${year}-${month}-${day}`;
-}
-
-function candyIcon() {
-  return '<img class="candy-icon" src="candy.png" alt="">';
-}
-
-function shuffleArray(items) {
-  const result = [...items];
-
-  for (let i = result.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [result[i], result[j]] = [result[j], result[i]];
-  }
-
-  return result;
-}
-
-function stopCurrentGame() {
-  if (typeof gameCleanup === "function") {
-    gameCleanup();
-  }
-  gameCleanup = null;
-}
-
-const previousCloseModal = closeModal;
-
-closeModal = function () {
-  stopCurrentGame();
-  previousCloseModal();
+  return (
+    Number.isFinite(start) &&
+    Number.isFinite(end) &&
+    now >= start &&
+    now < end
+  );
 };
 
-async function loadCandyState() {
-  const result = await api("get_candy_state", {
-    localDate: localDateString()
-  });
+window.isStarAvailable = function (number) {
+  const date = SANTA_STARS_CONFIG.starDates[number - 1];
+  if (!date) return false;
+  return extraAvailable(date);
+};
 
-  if (state.profile && result.candy) {
-    state.profile.candy_balance = result.candy.balance;
-    state.profile.candy_earned_today = result.candy.earned_today;
-    state.profile.candy_daily_date = result.candy.local_date;
-  }
-
-  return result.candy;
+function twoDigits(number) {
+  return String(number).padStart(2, "0");
 }
 
-function gameScreenHeader(title) {
-  return `
-    <div class="game-header">
-      <button class="gold-button back-button js-back-to-games" type="button">
-        ← К играм
-      </button>
-      <h2>${escapeHtml(title)}</h2>
-    </div>
-  `;
-}
+/*
+  ============================================================
+  МАГАЗИН САНТЫ
+  ============================================================
+*/
 
-function candySummaryHtml(candy) {
-  if (!candy) return "";
-
-  return `
-    <div class="candy-line">
-      ${candyIcon()}
-      <span>Баланс: ${Number(candy.balance)}</span>
-    </div>
-
-    <p class="message">
-      За сегодня: ${Number(candy.earned_today)} / 200
-    </p>
-  `;
-}
-
-async function sendGameReward(gameId, gameType, requestedAmount) {
-  const result = await api("award_game", {
-    gameId,
-    gameType,
-    requestedAmount,
-    localDate: localDateString()
-  });
-
-  const reward = result.reward;
-
-  if (state.profile && reward) {
-    state.profile.candy_balance = reward.balance;
-    state.profile.candy_earned_today = reward.earned_today;
-  }
-
-  return reward;
-}
-
-function showGameResult({ gameId, gameType, requestedAmount, resultText, replay }) {
+window.openSantaShop = async function () {
   stopCurrentGame();
+  openModal();
 
   modalBody.innerHTML = `
-    <div class="game-screen">
-      <div class="game-result">
-        <h2>Игра завершена</h2>
+    <div class="santa-shop">
+      <h2>Магазин Санты</h2>
+      <p class="message">Загрузка магазина…</p>
+    </div>
+  `;
 
-        <p>${escapeHtml(resultText)}</p>
+  const loadingContainer = modalBody.querySelector(".santa-shop");
 
-        <p>
-          Награда по результату:
-          ${Number(requestedAmount)}
+  try {
+    const result = await api("get_santa_shop", {
+      localDate: localDateString()
+    });
+
+    if (!loadingContainer.isConnected) return;
+
+    renderSantaShop(result.shop);
+  } catch (error) {
+    if (!loadingContainer.isConnected) return;
+
+    loadingContainer.innerHTML = `
+      <h2>Магазин Санты</h2>
+      <p class="message">${escapeHtml(error.message)}</p>
+
+      <button id="shop-back-after-error" class="gold-button" type="button">К играм</button>
+    `;
+
+    document.getElementById("shop-back-after-error").addEventListener("click", () => {
+      if (typeof window.openGamesMenu === "function") window.openGamesMenu();
+    });
+  }
+};
+
+function renderSantaShop(shop) {
+  if (state.profile) {
+    state.profile.candy_balance = Number(shop.balance);
+    state.profile.candy_earned_today = Number(shop.earned_today);
+  }
+
+  const owned = Boolean(shop.card_owned);
+  const balance = Number(shop.balance);
+  const price = 2027;
+
+  modalBody.innerHTML = `
+    <div class="santa-shop">
+      <h2>Магазин Санты</h2>
+
+      <div class="santa-shop-stats">
+        <div class="candy-line">
           ${candyIcon()}
-        </p>
-
-        <div id="reward-status">Начисляем конфеты…</div>
-
-        <div class="modal-actions">
-          <button id="retry-reward" class="gold-button hidden" type="button">Повторить отправку</button>
-          <button id="replay-game" class="gold-button" type="button" disabled>Играть ещё</button>
-          <button id="back-to-games-result" class="gold-button" type="button" disabled>К играм</button>
+          <span>Баланс: ${balance}</span>
         </div>
+
+        <p>Заработано сегодня: ${Number(shop.earned_today)} / 200</p>
+      </div>
+
+      <div class="santa-shop-card">
+        <h3>Эксклюзивная карта</h3>
+
+        ${
+          owned ? `
+            <p>Карта куплена.</p>
+            <button id="show-ticket" class="gold-button" type="button">Показать билет</button>
+          ` : `
+            <p>Стоимость: ${price} конфет.</p>
+
+            <button id="buy-card" class="gold-button" type="button" ${balance < price ? "disabled" : ""}>
+              Купить карту
+            </button>
+
+            ${balance < price ? `<p class="message">Не хватает ${price - balance} конфет.</p>` : ""}
+          `
+        }
+      </div>
+
+      <div id="shop-message" class="message"></div>
+
+      <div class="modal-actions">
+        <button id="shop-back" class="gold-button" type="button">К играм</button>
       </div>
     </div>
   `;
 
-  const resultContainer = modalBody.querySelector(".game-result");
-  const status = modalBody.querySelector("#reward-status");
-  const retryButton = modalBody.querySelector("#retry-reward");
-  const replayButton = modalBody.querySelector("#replay-game");
-  const backButton = modalBody.querySelector("#back-to-games-result");
+  document.getElementById("shop-back").addEventListener("click", () => {
+    if (typeof window.openGamesMenu === "function") window.openGamesMenu();
+  });
 
-  if (!resultContainer || !status || !retryButton || !replayButton || !backButton) {
-    console.error("[showGameResult] Не найдены элементы экрана результата:", {
-      resultContainer, status, retryButton, replayButton, backButton
+  const ticketButton = document.getElementById("show-ticket");
+  if (ticketButton) {
+    ticketButton.addEventListener("click", showSantaTicket);
+  }
+
+  const buyButton = document.getElementById("buy-card");
+  if (buyButton) {
+    buyButton.addEventListener("click", async () => {
+      buyButton.disabled = true;
+
+      const message = document.getElementById("shop-message");
+      message.textContent = "Покупаем карту…";
+
+      try {
+        const result = await api("buy_santa_card", {
+          localDate: localDateString()
+        });
+
+        if (!message.isConnected) return;
+
+        if (result.purchase.insufficient_funds) {
+          message.textContent = "На балансе недостаточно конфет.";
+          buyButton.disabled = false;
+          return;
+        }
+
+        await window.openSantaShop();
+      } catch (error) {
+        if (!message.isConnected) return;
+
+        message.textContent =
+          "Не удалось подтвердить покупку. Откройте магазин снова и проверьте билет.";
+
+        buyButton.disabled = false;
+      }
     });
-    return;
   }
+}
 
-  replayButton.addEventListener("click", replay);
-  backButton.addEventListener("click", () => window.openGamesMenu());
+function showSantaTicket() {
+  modalBody.innerHTML = `
+    <div class="santa-shop">
+      <h2>Ваш билет</h2>
+      <img class="ticket-image" src="biletik.png" alt="Билет на уникальную карту">
+      <p>Покажите этот билет администратору в личных сообщениях.</p>
+      <button id="ticket-back" class="gold-button" type="button">В магазин</button>
+    </div>
+  `;
 
-  let sending = false;
-
-  async function submitReward() {
-    if (sending) return;
-
-    sending = true;
-    retryButton.classList.add("hidden");
-    status.textContent = "Начисляем конфеты…";
-
-    try {
-      const reward = await sendGameReward(gameId, gameType, requestedAmount);
-
-      if (!resultContainer.isConnected) return;
-
-      status.innerHTML = `
-        <p>
-          Начислено с учётом лимита:
-          <strong>${Number(reward.credited)}</strong>
-          ${candyIcon()}
-        </p>
-
-        <p>Баланс: ${Number(reward.balance)}</p>
-
-        <p>За сегодня: ${Number(reward.earned_today)} / 200</p>
-      `;
-
-      replayButton.disabled = false;
-      backButton.disabled = false;
-    } catch (error) {
-      if (!resultContainer.isConnected) return;
-
-      status.textContent = "Не удалось подтвердить награду: " + error.message;
-      retryButton.classList.remove("hidden");
-    } finally {
-      sending = false;
-    }
-  }
-
-  retryButton.addEventListener("click", submitReward);
-  submitReward();
+  document.getElementById("ticket-back").addEventListener("click", () => window.openSantaShop());
 }
 
 /*
   ============================================================
-  АДВЕНТ-КАЛЕНДАРЬ
+  ПИСЬМО В МАСТЕРСКУЮ ЭЛЬФОВ
   ============================================================
 */
 
-window.renderAdvent = async function () {
-  clearBedroomBackground();
-  app.innerHTML = `
-    <h1>Адвент-календарь</h1>
-    <p class="message">Загрузка календаря…</p>
+window.openElfLetter = async function () {
+  if (!window.isLetterPeriodOpen()) return;
+
+  openModal();
+
+  modalBody.innerHTML = `
+    <div class="elf-letter">
+      <h2>Письмо в мастерскую эльфов</h2>
+      <p class="message">Загрузка…</p>
+    </div>
   `;
 
-  const page = app;
+  const loadingContainer = modalBody.querySelector(".elf-letter");
 
   try {
-    const result = await api("get_advent");
-
-    if (currentPage !== "advent" || page !== app) return;
-
-    const cells = result.cells || [];
-
-    app.innerHTML = `
-      <h1>Адвент-календарь</h1>
-
-      <div class="advent-grid">
-        ${cells.map((cell) => {
-          const index = Number(cell.cell_number) - 1;
-          const date = EXTRA_CONFIG.adventCellDates[index];
-
-          const unlocked = typeof date === "string" && extraAvailable(date);
-
-          return `
-            <button
-              class="advent-cell"
-              type="button"
-              data-cell="${Number(cell.cell_number)}"
-              ${unlocked ? "" : "disabled"}
-              aria-label="Ячейка ${Number(cell.cell_number)}"
-            >
-              ${Number(cell.cell_number)}
-            </button>
-          `;
-        }).join("")}
-      </div>
-    `;
-
-    app.querySelectorAll("[data-cell]").forEach((button) => {
-      button.addEventListener("click", () => {
-        const number = Number(button.dataset.cell);
-        const index = number - 1;
-
-        if (!extraAvailable(EXTRA_CONFIG.adventCellDates[index])) return;
-
-        const cell = cells.find((item) => Number(item.cell_number) === number);
-        if (!cell) return;
-
-        const task = cell.task || {};
-
-        openModal();
-
-        modalBody.innerHTML = `
-          <h2>Ячейка ${number}</h2>
-
-          <div class="task">
-            <h2>${escapeHtml(task.title || "")}</h2>
-            <p>${escapeHtml(task.description || "")}</p>
-          </div>
-        `;
-      });
+    const result = await api("get_elf_letter_state", {
+      localDate: localDateString()
     });
-  } catch (error) {
-    if (currentPage !== "advent") return;
 
-    app.innerHTML = `
-      <h1>Адвент-календарь</h1>
+    if (!loadingContainer.isConnected) return;
+
+    renderElfLetter(result.letterState);
+  } catch (error) {
+    if (!loadingContainer.isConnected) return;
+
+    loadingContainer.innerHTML = `
+      <h2>Письмо в мастерскую эльфов</h2>
       <p class="message">${escapeHtml(error.message)}</p>
     `;
   }
 };
 
-/*
-  ============================================================
-  ЛИЧНАЯ КОМНАТА
-  ============================================================
-*/
-
-window.renderBedroom = function () {
-  const hour = new Date().getHours();
-  const isDay = hour >= 7 && hour < 16;
-
-  document.body.style.backgroundImage = isDay
-    ? 'url("room.jpg")'
-    : 'url("roomnight.jpg")';
-
-  app.innerHTML = `
-    <h1>Личная комната</h1>
-
-    <div class="room-actions">
-      <button id="open-games" class="room-action" type="button">
-        <img src="games.png" alt="">
-        <span>Игры</span>
-      </button>
-
-      <button id="open-letter" class="room-action" type="button">
-        <img src="owl.png" alt="">
-        <span>Письмо</span>
-      </button>
-
-      <button id="open-stars" class="room-action" type="button">
-        <img src="space.png" alt="">
-        <span>Звёзды</span>
-      </button>
-    </div>
-  `;
-
-  document.getElementById("open-games").addEventListener("click", () => {
-    if (typeof window.openGamesMenu === "function") {
-      window.openGamesMenu();
-    }
-  });
-
-  document.getElementById("open-letter").addEventListener("click", () => {
-    if (typeof window.openElfLetter === "function") {
-      window.openElfLetter();
-    } else {
-      alert("Раздел «Письмо» ещё загружается. Попробуйте снова.");
-    }
-  });
-
-  document.getElementById("open-stars").addEventListener("click", () => {
-    if (typeof window.openStars === "function") {
-      window.openStars();
-    } else {
-      alert("Раздел «Звёзды» ещё загружается. Попробуйте снова.");
-    }
-  });
-};
-
-/*
-  ============================================================
-  ОБНОВЛЁННЫЙ RENDER PAGE
-  ============================================================
-*/
-
-window.renderPage = function () {
-  clearBedroomBackground();
-
-  if (!state.profile) {
-    renderStart();
+function renderElfLetter(letterState) {
+  if (!window.isLetterPeriodOpen()) {
+    modalBody.innerHTML = `
+      <div class="elf-letter">
+        <h2>Письмо в мастерскую эльфов</h2>
+        <p>Период отправки завершён.</p>
+      </div>
+    `;
     return;
   }
 
-  document.body.classList.remove("start-screen");
-  navigation.classList.remove("hidden");
+  const usedCount = Number(letterState.used_count);
+  const maximum = Number(letterState.maximum);
+  const usedToday = Boolean(letterState.used_today);
+  const waitingCount = Number(letterState.waiting_count);
 
-  if (currentPage === "bedroom") {
-    window.renderBedroom();
-  } else if (currentPage === "advent") {
-    window.renderAdvent();
-  } else {
-    renderHome();
-  }
-};
-
-/*
-  ============================================================
-  МЕНЮ ИГР
-  ============================================================
-*/
-
-window.openGamesMenu = function () {
-  stopCurrentGame();
-
-  if (!extraAvailable(EXTRA_CONFIG.gamesAvailableFrom)) return;
-
-  openModal();
-
-  modalBody.innerHTML = `
-    <div class="games-menu">
-      <div class="games-menu-inner">
-        <div class="games-menu-left">
-          <h2 class="games-menu-title">Игры</h2>
-
-          <div class="games-list">
-            <button id="game-catch" class="game-button" type="button">Поймать подарок</button>
-            <button id="game-sequence" class="game-button" type="button">Угадай последовательность</button>
-            <button id="game-pairs" class="game-button" type="button">Найди пару</button>
-            <button id="game-pendulum" class="game-button" type="button">Маятник</button>
-          </div>
-
-          <div id="games-candy" class="games-candy"></div>
-        </div>
-
-        <aside class="games-menu-right">
-          <div class="santa-shop-panel">
-            <div class="santa-shop-title">Магазин Санты</div>
-
-            <div class="santa-shop-item">
-              <div class="santa-shop-item-name">Эксклюзивная карта</div>
-
-              <div class="santa-shop-item-price">
-                <img src="candy.png" alt="" class="candy-icon">
-                <span>2027</span>
-              </div>
-
-              <button id="santa-shop" class="game-button santa-shop-button" type="button" disabled>
-                Перейти
-              </button>
-            </div>
-          </div>
-        </aside>
-      </div>
-    </div>
-  `;
-
-  document.getElementById("game-catch").addEventListener("click", startCatchGame);
-  document.getElementById("game-sequence").addEventListener("click", startSequenceGame);
-  document.getElementById("game-pairs").addEventListener("click", startPairsGame);
-  document.getElementById("game-pendulum").addEventListener("click", startPendulumGame);
-
-  const candyContainer = document.getElementById("games-candy");
-
-  loadCandyState()
-    .then((candy) => {
-      if (candyContainer.isConnected) {
-        candyContainer.innerHTML = candySummaryHtml(candy);
-      }
-    })
-    .catch((error) => {
-      if (candyContainer.isConnected) {
-        candyContainer.innerHTML = `<p class="message">${escapeHtml(error.message)}</p>`;
-      }
-    });
-};
-
-/*
-  ============================================================
-  ИГРА 1. ПОЙМАТЬ ПОДАРОК
-  ============================================================
-*/
-
-window.catchReward = function (count) {
-  if (count <= 5) return 10;
-  if (count <= 10) return 15;
-  if (count <= 16) return 20;
-  if (count <= 22) return 25;
-  return 30;
-};
-
-function startCatchGame() {
-  stopCurrentGame();
-  openModal();
-
-  const gameId = crypto.randomUUID();
-  const duration = 40;
-
-  modalBody.innerHTML = `
-    <div class="game-screen">
-      ${gameScreenHeader("Поймать подарок")}
-
-      <div class="game-top">
-        <span>Поймано: <span id="catch-count">0</span> / 30</span>
-        <span>⏱ <span id="catch-time">${duration}</span></span>
-      </div>
-
-      <p class="game-instructions">Перемещайте мешок пальцем или мышью.</p>
-
-      <div id="catch-field" class="catch-field">
-        <img id="catch-basket" class="catch-basket" src="box07.png" alt="Мешок">
-      </div>
-    </div>
-  `;
-
-  modalBody.querySelector(".js-back-to-games").addEventListener("click", () => window.openGamesMenu());
-
-  const field = document.getElementById("catch-field");
-  const basket = document.getElementById("catch-basket");
-  const countElement = document.getElementById("catch-count");
-  const timeElement = document.getElementById("catch-time");
-
-  let basketX = 0.5;
-  let caught = 0;
-  let gifts = [];
-  let lastSpawn = 0;
-  let previousTime = performance.now();
-  let startTime = previousTime;
-  let frameId = 0;
-  let active = true;
-
-  basket.style.left = "50%";
-
-  function moveBasket(event) {
-    const rect = field.getBoundingClientRect();
-    basketX = Math.max(0.08, Math.min(0.92, (event.clientX - rect.left) / rect.width));
-    basket.style.left = `${basketX * 100}%`;
-  }
-
-  field.addEventListener("pointerdown", (event) => {
-    field.setPointerCapture(event.pointerId);
-    moveBasket(event);
-  });
-
-  field.addEventListener("pointermove", (event) => {
-    if (event.pointerType === "mouse" || field.hasPointerCapture(event.pointerId)) {
-      moveBasket(event);
-    }
-  });
-
-  function spawnGift() {
-    const element = document.createElement("img");
-    const number = 1 + Math.floor(Math.random() * 6);
-
-    element.className = "catch-gift";
-    element.src = `box0${number}.png`;
-    element.alt = "";
-
-    const gift = {
-      element,
-      x: 0.08 + Math.random() * 0.84,
-      y: -0.12,
-      speed: 0.22 + Math.random() * 0.15
-    };
-
-    element.style.left = `${gift.x * 100}%`;
-    element.style.top = `${gift.y * 100}%`;
-
-    field.appendChild(element);
-    gifts.push(gift);
-  }
-
-  function finish() {
-    if (!active) return;
-    active = false;
-
-    showGameResult({
-      gameId,
-      gameType: "catch",
-      requestedAmount: window.catchReward(caught),
-      resultText: `Поймано подарков: ${caught}.`,
-      replay: startCatchGame
-    });
-  }
-
-  function tick(now) {
-    if (!active) return;
-
-    const elapsed = (now - startTime) / 1000;
-    const remaining = Math.max(0, Math.ceil(duration - elapsed));
-
-    timeElement.textContent = String(remaining);
-
-    if (elapsed >= duration) {
-      finish();
-      return;
-    }
-
-    const delta = Math.min((now - previousTime) / 1000, 0.1);
-    previousTime = now;
-
-    if (caught < 30 && now - lastSpawn >= 650) {
-      spawnGift();
-      lastSpawn = now;
-    }
-
-    const fieldHeight = field.clientHeight;
-
-    gifts = gifts.filter((gift) => {
-      if (!active) return false;
-
-      gift.y += gift.speed * delta;
-      gift.element.style.top = `${gift.y * 100}%`;
-
-      const giftHeightRatio = gift.element.offsetHeight / Math.max(1, fieldHeight);
-
-      const nearBasket = gift.y + giftHeightRatio >= 0.82 && gift.y <= 0.98;
-      const horizontallyAligned = Math.abs(gift.x - basketX) < 0.14;
-
-      if (nearBasket && horizontallyAligned && caught < 30) {
-        caught++;
-        countElement.textContent = String(caught);
-        gift.element.remove();
-
-        if (caught >= 30) finish();
-        return false;
-      }
-
-      if (gift.y > 1.05) {
-        gift.element.remove();
-        return false;
-      }
-
-      return true;
-    });
-
-    if (!active) return;
-    frameId = requestAnimationFrame(tick);
-  }
-
-  gameCleanup = () => {
-    active = false;
-    cancelAnimationFrame(frameId);
-  };
-
-  frameId = requestAnimationFrame(tick);
-}
-
-/*
-  ============================================================
-  ИГРА 2. УГАДАЙ ПОСЛЕДОВАТЕЛЬНОСТЬ
-  ============================================================
-*/
-
-function startSequenceGame() {
-  stopCurrentGame();
-  openModal();
-
-  const gameId = crypto.randomUUID();
-  const secret = shuffleArray([1, 2, 3, 4, 5, 6]).slice(0, 4);
-
-  let selected = [];
-  let history = [];
-  let finished = false;
-
-  function slotHtml(number, status = "") {
-    if (!number) return '<div class="sequence-slot"></div>';
-
-    return `
-      <div class="sequence-slot ${status}">
-        <img src="light0${number}.png" alt="Фонарик ${number}">
-      </div>
-    `;
-  }
-
-  function render() {
-    if (finished) return;
-
+  if (usedToday || usedCount >= maximum) {
     modalBody.innerHTML = `
-      <div class="game-screen">
-        ${gameScreenHeader("Угадай последовательность")}
+      <div class="elf-letter">
+        <h2>Письмо в мастерскую эльфов</h2>
+        <p>Использовано подарков: ${usedCount} / ${maximum}</p>
 
-        <p class="game-instructions">Выберите четыре разных фонарика.</p>
+        <p>
+          ${
+            usedToday
+              ? "На сегодня ваш подарок уже отправлен и готовится к отправке эльфами."
+              : "Достигнут общий лимит подарков."
+          }
+        </p>
 
-        <div class="sequence-row">
-          ${[0, 1, 2, 3].map((index) => slotHtml(selected[index])).join("")}
-        </div>
-
-        <div class="light-options">
-          ${[1, 2, 3, 4, 5, 6].map((number) => `
-            <button
-              class="light-option"
-              type="button"
-              data-light="${number}"
-              ${selected.includes(number) ? "disabled" : ""}
-            >
-              <img src="light0${number}.png" alt="Фонарик ${number}">
-            </button>
-          `).join("")}
-        </div>
-
-        <div class="modal-actions">
-          <button id="sequence-clear" class="gold-button" type="button">Очистить</button>
-          <button id="sequence-check" class="gold-button" type="button" ${selected.length === 4 ? "" : "disabled"}>
-            Проверить
-          </button>
-        </div>
-
-        <div class="sequence-history">
-          ${history.map((attempt) => `
-            <div class="sequence-row">
-              ${attempt.map((item) => slotHtml(item.number, item.status)).join("")}
-            </div>
-          `).join("")}
-        </div>
+        ${
+          waitingCount > 0
+            ? `<p>Есть письмо, статус которого требует проверки. При необходимости обратитесь к администратору.</p>`
+            : ""
+        }
       </div>
     `;
-
-    modalBody.querySelector(".js-back-to-games").addEventListener("click", () => window.openGamesMenu());
-
-    modalBody.querySelectorAll("[data-light]").forEach((button) => {
-      button.addEventListener("click", () => {
-        if (selected.length >= 4) return;
-
-        const number = Number(button.dataset.light);
-        if (!selected.includes(number)) selected.push(number);
-
-        render();
-      });
-    });
-
-    modalBody.querySelector("#sequence-clear").addEventListener("click", () => {
-      selected = [];
-      render();
-    });
-
-    modalBody.querySelector("#sequence-check").addEventListener("click", checkAttempt);
+    return;
   }
 
-  function checkAttempt() {
-    if (selected.length !== 4 || finished) return;
-
-    const attempt = selected.map((number, index) => {
-      let status = "absent";
-
-      if (secret[index] === number) {
-        status = "correct";
-      } else if (secret.includes(number)) {
-        status = "present";
-      }
-
-      return { number, status };
-    });
-
-    const solved = attempt.every((item) => item.status === "correct");
-
-    if (solved) {
-      finished = true;
-
-      showGameResult({
-        gameId,
-        gameType: "sequence",
-        requestedAmount: 40,
-        resultText: "Последовательность угадана.",
-        replay: startSequenceGame
-      });
-
-      return;
-    }
-
-    history.unshift(attempt);
-    selected = [];
-    render();
-  }
-
-  gameCleanup = () => {
-    finished = true;
-  };
-
-  render();
-}
-
-/*
-  ============================================================
-  ИГРА 3. НАЙДИ ПАРУ
-  ============================================================
-*/
-
-function startPairsGame() {
-  stopCurrentGame();
-  openModal();
-
-  const gameId = crypto.randomUUID();
-  const duration = EXTRA_CONFIG.gameDurationSeconds;
-
-  const cards = shuffleArray([1, 1, 2, 2, 3, 3, 4, 4, 5, 5, 6, 6])
-    .map((value, index) => ({ index, value, matched: false, open: false }));
-
-  let opened = [];
-  let foundPairs = 0;
-  let locked = false;
-  let active = true;
-  let mismatchTimeout = 0;
-  let timerId = 0;
-
-  const startTime = performance.now();
+  let giftNumber = 1;
 
   modalBody.innerHTML = `
-    <div class="game-screen">
-      ${gameScreenHeader("Найди пару")}
+    <div class="elf-letter">
+      <h2>Письмо в мастерскую эльфов</h2>
+      <p>Использовано подарков: ${usedCount} / ${maximum}</p>
 
-      <div class="game-top">
-        <span>Пары: <span id="pairs-count">0</span> / 6</span>
-        <span>⏱ <span id="pairs-time">${duration}</span></span>
+      <div class="gift-selector">
+        <button id="gift-previous" class="gift-arrow" type="button" aria-label="Предыдущий подарок">‹</button>
+        <img id="gift-image" src="owl1.png" alt="Подарок 1">
+        <button id="gift-next" class="gift-arrow" type="button" aria-label="Следующий подарок">›</button>
       </div>
 
-      <div id="pairs-grid" class="pairs-grid"></div>
+      <p id="gift-number">Подарок 1 из 4</p>
+
+      <form id="elf-form" class="elf-form">
+        <label>
+          Описание уникального дизайна подарка
+          <textarea id="gift-design" maxlength="300" required></textarea>
+        </label>
+
+        <label>
+          Имя отправителя
+          <input id="sender-name" type="text" maxlength="60" required>
+        </label>
+
+        <label>
+          Имя получателя
+          <input id="recipient-name" type="text" maxlength="60" required>
+        </label>
+
+        <label>
+          Поздравление из четырёх предложений
+          <textarea id="greeting" maxlength="400" required></textarea>
+        </label>
+
+        <button id="send-letter" class="gold-button" type="submit">Отправить</button>
+      </form>
+
+      <p id="letter-message" class="message"></p>
     </div>
   `;
 
-  modalBody.querySelector(".js-back-to-games").addEventListener("click", () => window.openGamesMenu());
+  const image = document.getElementById("gift-image");
+  const numberLabel = document.getElementById("gift-number");
 
-  const grid = document.getElementById("pairs-grid");
-  const countElement = document.getElementById("pairs-count");
-  const timeElement = document.getElementById("pairs-time");
-
-  function renderCards() {
-    grid.innerHTML = cards.map((card) => {
-      const file = card.open || card.matched ? `card0${card.value}.png` : "card07.png";
-
-      return `
-        <button
-          class="pair-card"
-          type="button"
-          data-card="${card.index}"
-          ${card.matched ? "disabled" : ""}
-          aria-label="Карта ${card.index + 1}"
-        >
-          <img src="${file}" alt="">
-        </button>
-      `;
-    }).join("");
-
-    grid.querySelectorAll("[data-card]").forEach((button) => {
-      button.addEventListener("click", () => openCard(Number(button.dataset.card)));
-    });
+  function updateGift() {
+    image.src = `owl${giftNumber}.png`;
+    image.alt = `Подарок ${giftNumber}`;
+    numberLabel.textContent = `Подарок ${giftNumber} из 4`;
   }
 
-  function finish() {
-    if (!active) return;
-    active = false;
-
-    showGameResult({
-      gameId,
-      gameType: "pairs",
-      requestedAmount: foundPairs * 10,
-      resultText: `Найдено пар: ${foundPairs}.`,
-      replay: startPairsGame
-    });
-  }
-
-  function openCard(index) {
-    if (!active || locked) return;
-
-    if ((performance.now() - startTime) / 1000 >= duration) {
-      finish();
-      return;
-    }
-
-    const card = cards[index];
-    if (!card || card.open || card.matched) return;
-
-    card.open = true;
-    opened.push(card);
-    renderCards();
-
-    if (opened.length < 2) return;
-
-    const [first, second] = opened;
-
-    if (first.value === second.value) {
-      first.matched = true;
-      second.matched = true;
-      opened = [];
-      foundPairs++;
-
-      countElement.textContent = String(foundPairs);
-      renderCards();
-
-      if (foundPairs === 6) finish();
-      return;
-    }
-
-    locked = true;
-
-    mismatchTimeout = setTimeout(() => {
-      if (!active) return;
-
-      first.open = false;
-      second.open = false;
-      opened = [];
-      locked = false;
-
-      renderCards();
-    }, 800);
-  }
-
-  function updateTimer() {
-    if (!active) return;
-
-    const elapsed = (performance.now() - startTime) / 1000;
-    const remaining = Math.max(0, Math.ceil(duration - elapsed));
-
-    timeElement.textContent = String(remaining);
-
-    if (elapsed >= duration) finish();
-  }
-
-  gameCleanup = () => {
-    active = false;
-    clearInterval(timerId);
-    clearTimeout(mismatchTimeout);
-  };
-
-  renderCards();
-  timerId = setInterval(updateTimer, 200);
-}
-
-/*
-  ============================================================
-  ИГРА 4. МАЯТНИК
-  ============================================================
-*/
-
-function startPendulumGame() {
-  stopCurrentGame();
-  openModal();
-
-  const gameId = crypto.randomUUID();
-
-  let active = true;
-  let manualMode = false;
-  let usedCode = false;
-
-  let angle = 0;
-  let phase = 0;
-  let previousTime = performance.now();
-  let frameId = 0;
-
-  modalBody.innerHTML = `
-    <div class="game-screen">
-      ${gameScreenHeader("Маятник")}
-
-      <p class="game-instructions">Остановите маятник в центральной полосе.</p>
-
-      <div id="pendulum-field" class="pendulum-field">
-        <img class="clock-face" src="clock01.png" alt="Циферблат">
-        <div class="pendulum-target" aria-hidden="true"></div>
-        <img id="pendulum-arm" class="pendulum-arm" src="clock02.png" alt="Маятник">
-      </div>
-
-      <div class="modal-actions">
-        <button id="stop-pendulum" class="gold-button" type="button">Остановить</button>
-      </div>
-
-      <div class="secret-code-row">
-        <input id="secret-code" type="text" placeholder="Ввести секретный код" autocomplete="off">
-        <button id="secret-button" class="green-button" type="button" aria-label="Подтвердить код">✓</button>
-      </div>
-
-      <p id="pendulum-message" class="message"></p>
-    </div>
-  `;
-
-  modalBody.querySelector(".js-back-to-games").addEventListener("click", () => window.openGamesMenu());
-
-  const field = document.getElementById("pendulum-field");
-  const arm = document.getElementById("pendulum-arm");
-  const stopButton = document.getElementById("stop-pendulum");
-  const secretButton = document.getElementById("secret-button");
-  const secretInput = document.getElementById("secret-code");
-  const message = document.getElementById("pendulum-message");
-
-  function draw() {
-    arm.style.transform = `translateX(-50%) rotate(${angle}deg)`;
-  }
-
-  function finish() {
-    if (!active) return;
-    active = false;
-
-    const hit = Math.abs(angle) <= 7;
-    const ordinaryReward = hit ? 30 : 10;
-    const requestedAmount = ordinaryReward + (usedCode ? 15 : 0);
-
-    showGameResult({
-      gameId,
-      gameType: "pendulum",
-      requestedAmount,
-      resultText: hit
-        ? "Попадание в центральный диапазон."
-        : "Маятник остановился вне центрального диапазона.",
-      replay: startPendulumGame
-    });
-  }
-
-  function tick(now) {
-    if (!active) return;
-
-    const delta = Math.min((now - previousTime) / 1000, 0.1);
-    previousTime = now;
-
-    if (!manualMode) {
-      const speed = 11.0 + 1.3 * Math.sin(now / 1500);
-      phase += delta * speed;
-      angle = Math.sin(phase) * 35;
-      draw();
-    }
-
-    frameId = requestAnimationFrame(tick);
-  }
-
-  stopButton.addEventListener("click", () => {
-    if (!manualMode) finish();
+  document.getElementById("gift-previous").addEventListener("click", () => {
+    giftNumber = giftNumber === 1 ? 4 : giftNumber - 1;
+    updateGift();
   });
 
-  secretButton.addEventListener("click", () => {
-    if (!manualMode) {
-      const code = secretInput.value.trim().toLowerCase();
+  document.getElementById("gift-next").addEventListener("click", () => {
+    giftNumber = giftNumber === 4 ? 1 : giftNumber + 1;
+    updateGift();
+  });
 
-      if (code !== "ящерка") {
-        message.textContent = "Код не подошёл.";
+  const form = document.getElementById("elf-form");
+  const sendButton = document.getElementById("send-letter");
+  const message = document.getElementById("letter-message");
+
+  form.addEventListener("submit", async (event) => {
+    event.preventDefault();
+
+    if (!window.isLetterPeriodOpen()) {
+      message.textContent = "Период отправки завершён.";
+      sendButton.disabled = true;
+      return;
+    }
+
+    const giftDesign = document.getElementById("gift-design").value.trim();
+    const senderName = document.getElementById("sender-name").value.trim();
+    const recipientName = document.getElementById("recipient-name").value.trim();
+    const greeting = document.getElementById("greeting").value.trim();
+
+    if (!giftDesign || !senderName || !recipientName || !greeting) {
+      message.textContent = "Заполните все поля.";
+      return;
+    }
+
+    sendButton.disabled = true;
+    message.textContent = "Отправляем письмо…";
+
+    try {
+      await api("send_elf_letter", {
+        localDate: localDateString(),
+        giftNumber,
+        giftDesign,
+        senderName,
+        recipientName,
+        greeting
+      });
+
+      if (!message.isConnected) return;
+
+      modalBody.innerHTML = `
+        <div class="elf-letter">
+          <h2>Письмо отправлено</h2>
+          <p>Ваш подарок отправлен в мастерскую эльфов.</p>
+        </div>
+      `;
+    } catch (error) {
+      if (!message.isConnected) return;
+
+      message.textContent =
+        error.message + " Проверьте состояние письма, открыв раздел заново.";
+
+      sendButton.disabled = true;
+    }
+  });
+}
+
+/*
+  ============================================================
+  ЗВЁЗДЫ
+  ============================================================
+*/
+
+window.openStars = async function () {
+  if (!extraAvailable(SANTA_STARS_CONFIG.starsAvailableFrom)) return;
+
+  openModal();
+
+  modalBody.innerHTML = `
+    <div class="stars-screen">
+      <h2>Посмотреть на звёзды</h2>
+      <p class="message">Загрузка…</p>
+    </div>
+  `;
+
+  const loadingContainer = modalBody.querySelector(".stars-screen");
+
+  try {
+    const result = await api("get_star_progress");
+
+    if (!loadingContainer.isConnected) return;
+
+    renderStarsMosaic(result.progress.opened || []);
+  } catch (error) {
+    if (!loadingContainer.isConnected) return;
+
+    loadingContainer.innerHTML = `
+      <h2>Посмотреть на звёзды</h2>
+      <p class="message">${escapeHtml(error.message)}</p>
+    `;
+  }
+};
+
+function renderStarsMosaic(openedNumbers) {
+  const opened = new Set(openedNumbers.map(Number));
+
+  modalBody.innerHTML = `
+    <div class="stars-screen">
+      <h2>Посмотреть на звёзды</h2>
+
+      <div class="stars-mosaic">
+        ${Array.from({ length: 10 }, (_, index) => {
+          const number = index + 1;
+
+          const image = opened.has(number)
+            ? `final${twoDigits(number)}.png`
+            : "card08.png";
+
+          return `
+            <img
+              src="${image}"
+              alt="${opened.has(number) ? `Открытая карта ${number}` : `Закрытая карта ${number}`}"
+            >
+          `;
+        }).join("")}
+      </div>
+
+      <p>Открыто карт: ${opened.size} / 10</p>
+
+      <button id="open-constellations" class="gold-button" type="button">Созвездия</button>
+    </div>
+  `;
+
+  document.getElementById("open-constellations").addEventListener("click", () => {
+    renderStarList([...opened]);
+  });
+}
+
+function renderStarList(openedNumbers) {
+  const opened = new Set(openedNumbers.map(Number));
+
+  modalBody.innerHTML = `
+    <div class="stars-screen">
+      <h2>Созвездия</h2>
+
+      <div class="star-list">
+        ${Array.from({ length: 10 }, (_, index) => {
+          const number = index + 1;
+          const available = isStarAvailable(number);
+          const solved = opened.has(number);
+
+          return `
+            <button
+              class="gold-button"
+              type="button"
+              data-star="${number}"
+              ${available ? "" : "disabled"}
+            >
+              Созвездие ${number} ${solved ? "✓" : ""}
+            </button>
+          `;
+        }).join("")}
+      </div>
+
+      <button id="back-to-mosaic" class="gold-button" type="button">К картине</button>
+    </div>
+  `;
+
+  modalBody.querySelectorAll("[data-star]").forEach((button) => {
+    button.addEventListener("click", () => {
+      const number = Number(button.dataset.star);
+      if (!isStarAvailable(number)) return;
+
+      renderStarPuzzle(number, [...opened]);
+    });
+  });
+
+  document.getElementById("back-to-mosaic").addEventListener("click", () => {
+    renderStarsMosaic([...opened]);
+  });
+}
+
+function renderStarPuzzle(number, openedNumbers) {
+  if (!isStarAvailable(number)) return;
+
+  const opened = new Set(openedNumbers.map(Number));
+  const alreadySolved = opened.has(number);
+
+  modalBody.innerHTML = `
+    <div class="stars-screen">
+      <h2>Созвездие ${number}</h2>
+
+      <img
+        class="star-puzzle-image"
+        src="star${twoDigits(number)}.png"
+        alt="Изображение созвездия ${number}"
+      >
+
+      ${
+        alreadySolved
+          ? `<p>Это созвездие уже разгадано.</p>`
+          : `
+            <form id="star-form">
+              <label>
+                Введите название созвездия
+                <input id="star-answer" class="star-answer" type="text" maxlength="100" required>
+              </label>
+
+              <div class="modal-actions">
+                <button id="check-star" class="gold-button" type="submit">Проверить</button>
+              </div>
+            </form>
+
+            <p id="star-message" class="message"></p>
+          `
+      }
+
+      <button id="back-to-star-list" class="gold-button" type="button">К созвездиям</button>
+    </div>
+  `;
+
+  document.getElementById("back-to-star-list").addEventListener("click", () => {
+    renderStarList([...opened]);
+  });
+
+  if (alreadySolved) return;
+
+  const form = document.getElementById("star-form");
+  const answerInput = document.getElementById("star-answer");
+  const checkButton = document.getElementById("check-star");
+  const message = document.getElementById("star-message");
+
+  form.addEventListener("submit", async (event) => {
+    event.preventDefault();
+
+    if (!isStarAvailable(number)) {
+      message.textContent = "Головоломка ещё недоступна.";
+      return;
+    }
+
+    const answer = answerInput.value.trim();
+
+    if (!answer) {
+      message.textContent = "Введите название созвездия.";
+      return;
+    }
+
+    checkButton.disabled = true;
+    message.textContent = "Проверяем ответ…";
+
+    try {
+      const response = await api("solve_star", {
+        localDate: localDateString(),
+        starNumber: number,
+        answer
+      });
+
+      if (!message.isConnected) return;
+
+      if (!response.result.correct) {
+        message.textContent = "Неверный ответ. Попробуйте ещё раз.";
+        checkButton.disabled = false;
         return;
       }
 
-      manualMode = true;
-      usedCode = true;
+      opened.add(number);
 
-      stopButton.disabled = true;
-      secretInput.disabled = true;
+      modalBody.innerHTML = `
+        <div class="stars-screen">
+          <h2>Верно!</h2>
 
-      message.textContent = "Перетащите маятник и нажмите зелёную кнопку.";
-      return;
-    }
+          <p>Открыта карта ${number}.</p>
 
-    finish();
-  });
+          <img
+            class="star-puzzle-image"
+            src="final${twoDigits(number)}.png"
+            alt="Открытая карта ${number}"
+          >
 
-  function dragPendulum(event) {
-    if (!manualMode || !active) return;
+          <button id="star-result-mosaic" class="gold-button" type="button">К картине</button>
+          <button id="star-result-list" class="gold-button" type="button">К созвездиям</button>
+        </div>
+      `;
 
-    const rect = field.getBoundingClientRect();
-    const pivotX = rect.left + rect.width / 2;
-    const pivotY = rect.top + 35;
+      document.getElementById("star-result-mosaic").addEventListener("click", () => {
+        renderStarsMosaic([...opened]);
+      });
 
-    const dx = event.clientX - pivotX;
-    const dy = Math.max(1, event.clientY - pivotY);
+      document.getElementById("star-result-list").addEventListener("click", () => {
+        renderStarList([...opened]);
+      });
+    } catch (error) {
+      if (!message.isConnected) return;
 
-    angle = Math.atan2(-dx, dy) * 180 / Math.PI;
-    angle = Math.max(-35, Math.min(35, angle));
-
-    draw();
-  }
-
-  field.addEventListener("pointerdown", (event) => {
-    if (!manualMode) return;
-
-    field.setPointerCapture(event.pointerId);
-    dragPendulum(event);
-  });
-
-  field.addEventListener("pointermove", (event) => {
-    if (manualMode && field.hasPointerCapture(event.pointerId)) {
-      dragPendulum(event);
+      message.textContent = error.message;
+      checkButton.disabled = false;
     }
   });
-
-  gameCleanup = () => {
-    active = false;
-    cancelAnimationFrame(frameId);
-  };
-
-  draw();
-  frameId = requestAnimationFrame(tick);
 }
