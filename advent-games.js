@@ -392,22 +392,15 @@ renderBedroom = async function () {
     </div>
   `;
 
-  document.getElementById("open-games")
-    .addEventListener("click", () => {
-      openGamesMenu();
-    });
-
-  document.getElementById("open-letter")
-    .addEventListener("click", () => {
-      if (typeof isLetterPeriodOpen === "function" && !isLetterPeriodOpen()) return;
-      if (typeof openElfLetter === "function") openElfLetter();
-    });
-
-  document.getElementById("open-stars")
-    .addEventListener("click", () => {
-      if (typeof extraAvailable === "function" && typeof SANTA_STARS_CONFIG !== "undefined" && !extraAvailable(SANTA_STARS_CONFIG.starsAvailableFrom)) return;
-      if (typeof openStars === "function") openStars();
-    });
+  document.getElementById("open-games").addEventListener("click", openGamesMenu);
+  document.getElementById("open-letter").addEventListener("click", () => {
+    if (typeof isLetterPeriodOpen === "function" && !isLetterPeriodOpen()) return;
+    if (typeof openElfLetter === "function") openElfLetter();
+  });
+  document.getElementById("open-stars").addEventListener("click", () => {
+    if (typeof extraAvailable === "function" && typeof SANTA_STARS_CONFIG !== "undefined" && !extraAvailable(SANTA_STARS_CONFIG.starsAvailableFrom)) return;
+    if (typeof openStars === "function") openStars();
+  });
 };
   
 /*
