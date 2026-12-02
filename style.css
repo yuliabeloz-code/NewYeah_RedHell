@@ -190,6 +190,15 @@ body.bedroom-night {
   align-items: center;
   gap: 20px;
 
+  width: max-content;
+  padding: 8px;
+  border: 1px solid #d7b76b;
+  border-radius: 20px;
+  background: transparent;
+
+  transform: translateX(-50%);
+}
+
 .navigation button {
   box-sizing: border-box;
   width: 100px;
