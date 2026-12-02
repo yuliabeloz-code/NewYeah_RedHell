@@ -372,54 +372,44 @@ renderBedroom = async function () {
     : 'url("roomnight.jpg")';
 
   app.innerHTML = `
-  <h1>Личная комната</h1>
-  
-  <div class="room-actions">
-      <button
-        id="open-games"
-        class="room-action"
-        type="button"
-        ${extraAvailable(EXTRA_CONFIG.gamesAvailableFrom)
-          ? ""
-          : "disabled"}
-      >
+    <h1>Личная комната</h1>
+
+    <div class="room-actions">
+      <button id="open-games" class="room-action" type="button">
         <img src="games.png" alt="">
         <span>Игры</span>
       </button>
 
-      <button
-        id="open-letter"
-        class="room-action"
-        type="button"
-        ${extraAvailable(EXTRA_CONFIG.letterAvailableFrom)
-          ? ""
-          : "disabled"}
-      >
+      <button id="open-letter" class="room-action" type="button">
         <img src="owl.png" alt="">
         <span>Письмо</span>
       </button>
 
-      <button
-        id="open-stars"
-        class="room-action"
-        type="button"
-        ${extraAvailable(EXTRA_CONFIG.starsAvailableFrom)
-          ? ""
-          : "disabled"}
-      >
+      <button id="open-stars" class="room-action" type="button">
         <img src="space.png" alt="">
         <span>Звёзды</span>
       </button>
     </div>
   `;
-document.getElementById("open-games")
+
+  document.getElementById("open-games")
     .addEventListener("click", () => {
-      if (!extraAvailable(EXTRA_CONFIG.gamesAvailableFrom)) return;
       openGamesMenu();
+    });
+
+  document.getElementById("open-letter")
+    .addEventListener("click", () => {
+      if (typeof isLetterPeriodOpen === "function" && !isLetterPeriodOpen()) return;
+      if (typeof openElfLetter === "function") openElfLetter();
+    });
+
+  document.getElementById("open-stars")
+    .addEventListener("click", () => {
+      if (typeof extraAvailable === "function" && typeof SANTA_STARS_CONFIG !== "undefined" && !extraAvailable(SANTA_STARS_CONFIG.starsAvailableFrom)) return;
+      if (typeof openStars === "function") openStars();
     });
 };
   
-
 /*
   ============================================================
   МЕНЮ ИГР
