@@ -947,3 +947,141 @@ function renderStarPuzzle(number, openedNumbers) {
     }
   });
 }
+/* ============================================================
+   Меню игр: новый макет (игры слева, магазин Санты справа)
+   ============================================================ */
+
+.games-menu {
+  min-height: 360px;
+  padding: 15px;
+  border-radius: 8px;
+  background:
+    #302017 url("games01.png") center / cover no-repeat;
+}
+
+.games-menu-inner {
+  display: grid;
+  grid-template-columns: 2fr 1fr;
+  gap: 12px;
+  align-items: start;
+}
+
+@media (max-width: 520px) {
+  .games-menu-inner {
+    grid-template-columns: 1fr;
+  }
+}
+
+.games-menu-title {
+  margin: 0 0 10px;
+  text-align: left;
+}
+
+.games-menu-left {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+}
+
+.games-menu-right {
+  min-width: 0;
+}
+
+/* Кнопки игр: бежевые полупрозрачные, тонкая золотая рамка */
+
+.game-button {
+  display: block;
+  width: 100%;
+  padding: 12px 14px;
+
+  border: 1px solid #d7b76b;
+  border-radius: 10px;
+
+  background: rgba(234, 215, 176, 0.55);
+  color: #2b1c10;
+
+  font: inherit;
+  font-weight: 700;
+  text-align: left;
+
+  cursor: pointer;
+  transition: background 0.15s ease, transform 0.15s ease;
+}
+
+.game-button:hover:not(:disabled) {
+  background: rgba(234, 215, 176, 0.75);
+}
+
+.game-button:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
+.game-button:disabled {
+  cursor: not-allowed;
+  opacity: 0.45;
+}
+
+/* Баланс конфет внутри меню игр */
+
+.games-candy {
+  margin-top: 6px;
+}
+
+/* Панель магазина Санты */
+
+.santa-shop-panel {
+  padding: 10px;
+  border-radius: 10px;
+  background: rgba(0, 0, 0, 0.55);
+  color: #fff5d6;
+}
+
+.santa-shop-title {
+  margin-bottom: 10px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid #d7b76b;
+
+  font-weight: 700;
+  font-size: 16px;
+  text-align: center;
+}
+
+.santa-shop-item {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.santa-shop-item-name {
+  font-weight: 700;
+  font-size: 14px;
+  text-align: center;
+}
+
+.santa-shop-item-price {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  font-size: 15px;
+}
+
+.santa-shop-button {
+  text-align: center;
+}
+
+/* Экран самого магазина */
+
+.santa-shop-card {
+  margin: 12px 0;
+  padding: 12px;
+  border: 1px solid #d7b76b;
+  border-radius: 8px;
+  background: rgba(0, 0, 0, 0.5);
+  text-align: center;
+}
+
+.santa-shop-card h3 {
+  margin: 0 0 8px;
+}
