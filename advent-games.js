@@ -390,6 +390,18 @@ window.openGamesMenu = function () {
     </div>
   `;
 
+  const shopButton = document.getElementById("santa-shop");
+  if (shopButton) {
+    shopButton.disabled = false;
+    shopButton.addEventListener("click", () => {
+      if (typeof window.openSantaShop === "function") {
+        window.openSantaShop();
+      } else {
+        alert("Магазин ещё загружается...");
+      }
+    });
+  }
+  
   document.getElementById("game-catch").addEventListener("click", startCatchGame);
   document.getElementById("game-sequence").addEventListener("click", startSequenceGame);
   document.getElementById("game-pairs").addEventListener("click", startPairsGame);
