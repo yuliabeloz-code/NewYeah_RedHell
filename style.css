@@ -786,25 +786,35 @@ body.bedroom-night {
 /* Угадай последовательность */
 
 .sequence-row {
+/* Контейнер гирлянды */
+.sequence-row {
   display: flex;
   justify-content: center;
+  align-items: flex-start; /* Выравниваем по верхнему краю */
   gap: 5px;
   margin: 8px 0;
-  padding: 12px 5px;
-  background:
-    url("light07.png") center / 100% 100% no-repeat;
+  padding: 16px 5px 0; /* Добавляем отступ сверху и убираем снизу, чтобы фонарики свисали */
+  
+  /* Делаем гирлянду чуть выше */
+  background: url("light07.png") center top / 100% auto no-repeat;
+  min-height: 80px; /* Задаем минимальную высоту, чтобы фонарики не обрезались */
 }
 
+/* Слоты для выбранных фонариков */
 .sequence-slot {
   display: flex;
   align-items: center;
   justify-content: center;
   width: 48px;
   height: 55px;
-  border: 2px solid #d7b76b;
-  border-radius: 7px;
-  background: rgba(0, 0, 0, 0.65);
+  
+  /* Убираем рамки и фон */
+  border: 2px solid transparent; 
+  border-radius: 0;
+  background: transparent;
+  
   color: white;
+  position: relative; /* Чтобы не сбивать расположение */
 }
 
 .sequence-slot img {
@@ -813,21 +823,20 @@ body.bedroom-night {
   object-fit: contain;
 }
 
+/* Подсветка правильных/неправильных ответов (можно сделать её в виде свечения) */
 .sequence-slot.correct {
-  border-color: #38db6a;
-  background-color: rgba(0, 110, 30, 0.75);
+  filter: drop-shadow(0 0 8px #38db6a);
 }
 
 .sequence-slot.present {
-  border-color: #ffe047;
-  background-color: rgba(130, 100, 0, 0.75);
+  filter: drop-shadow(0 0 8px #ffe047);
 }
 
 .sequence-slot.absent {
-  border-color: #ff5555;
-  background-color: rgba(120, 0, 0, 0.75);
+  filter: drop-shadow(0 0 8px #ff5555);
 }
 
+/* Кнопки с фонариками (панель выбора) */
 .light-options {
   display: grid;
   grid-template-columns: repeat(6, 1fr);
@@ -836,10 +845,23 @@ body.bedroom-night {
 }
 
 .light-option {
-  padding: 3px;
-  border: 1px solid #d7b76b;
-  border-radius: 6px;
-  background: rgba(0, 0, 0, 0.55);
+  padding: 0;
+  
+  /* Убираем золотой контур и фон */
+  border: none;
+  border-radius: 0;
+  background: transparent;
+  
+  cursor: pointer;
+  transition: transform 0.1s ease;
+}
+
+.light-option:hover:not(:disabled) {
+  transform: scale(1.1); /* Немного увеличиваем при наведении */
+}
+
+.light-option:disabled {
+  opacity: 0.3; /* Выбранные фонарики становятся бледными */
 }
 
 .light-option img {
@@ -848,7 +870,7 @@ body.bedroom-night {
   height: 48px;
   object-fit: contain;
 }
-
+  
 .sequence-history {
   max-height: 200px;
   overflow: auto;
@@ -897,6 +919,7 @@ body.bedroom-night {
   height: auto;
   object-fit: contain;
   z-index: 1; 
+}
 
 .pendulum-target {
   position: absolute;
