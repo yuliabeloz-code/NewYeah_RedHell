@@ -1069,6 +1069,7 @@ body.bedroom-night {
   aspect-ratio: 1 / 1;   
   object-fit: contain;   
   background: rgba(0, 0, 0, 0.2);
+  }
 
 .star-list {
   display: flex;
