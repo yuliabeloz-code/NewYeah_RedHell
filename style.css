@@ -868,13 +868,13 @@ body.bedroom-night {
 }
 
 /* Контейнер игры */
+/* Контейнер игры */
 .pendulum-field {
   position: relative;
-  width: min(100%, 300px);
-  height: 380px; /* Высота контейнера, чтобы всё влезло */
+  width: min(100%, 260px); /* Чуть сузили сам блок */
+  height: 280px; /* Уменьшили общую высоту, чтобы не было скролла */
   margin: 0 auto;
   touch-action: none;
-  /* Убираем overflow: hidden, чтобы маятник мог свободно качаться, если выйдет за края */
 }
 
 /* Сами часы */
@@ -882,20 +882,20 @@ body.bedroom-night {
   position: absolute;
   top: 0;
   left: 50%;
-  transform: translateX(-50%); /* Центрируем часы по горизонтали */
-  width: 90%; /* Чуть уменьшаем ширину для отступов по краям */
-  max-height: 220px; /* ОГРАНИЧИВАЕМ ВЫСОТУ ЧАСОВ, чтобы они не были огромными */
-  object-fit: contain; /* Картинка вписывается в эти 220px, сохраняя пропорции */
-  z-index: 1; /* Часы поверх маятника */
+  transform: translateX(-50%);
+  width: 90%;
+  max-height: 170px; /* Уменьшили высоту часов (было 220px) */
+  object-fit: contain;
+  z-index: 1; 
 }
 
 /* Сам маятник */
 .pendulum-arm {
   position: absolute;
-  z-index: 0; /* Маятник уходит ЗА часы */
-  top: 210px; /* ПРИВЯЗЫВАЕМ к нижней части часов (чуть выше их низа) */
+  z-index: 0; 
+  top: 160px; /* Подняли точку крепления, так как часы стали меньше */
   left: 50%;
-  width: 40px; 
+  width: 80px; /* Увеличили маятник ровно в 2 раза (было 40px) */
   height: auto; 
   transform-origin: 50% 0; 
   touch-action: none;
@@ -907,8 +907,8 @@ body.bedroom-night {
   z-index: 2;
   left: 46%;
   bottom: 0; 
-  width: 8%;
-  height: 70px;
+  width: 12%; /* Немного расширили полосу, так как маятник стал больше */
+  height: 50px; /* Уменьшили высоту полосы, чтобы влезла в новую высоту блока */
   border: 1px solid white;
   background: repeating-linear-gradient(
     135deg,
