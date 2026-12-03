@@ -160,25 +160,6 @@ body.bedroom-night {
   filter: drop-shadow(0 0 4px gold);
 }
 
-.prediction-row {
-  text-align: center;
-  margin-top: 18px;
-}
-
-.navigation {
-  position: fixed;
-  z-index: 10;
-  left: 50%;
-  bottom: max(20px, env(safe-area-inset-bottom));
-
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  gap: 20px;
-  padding: 8px;
-  transform: translateX(-50%);
-}
-
 .navigation {
   position: fixed;
   z-index: 10;
@@ -696,26 +677,6 @@ body.bedroom-night {
   object-fit: contain;
 }
 
-.games-menu {
-  min-height: 360px;
-  padding: 15px;
-  background:
-    #302017 url("games01.png") center / cover no-repeat;
-  border-radius: 8px;
-}
-
-.games-columns {
-  display: grid;
-  grid-template-columns: 2fr 1fr;
-  gap: 10px;
-}
-
-.games-list {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-
 .shop-panel {
   display: flex;
   align-items: flex-start;
@@ -785,8 +746,6 @@ body.bedroom-night {
 
 /* Угадай последовательность */
 
-.sequence-row {
-/* Контейнер гирлянды */
 .sequence-row {
   display: flex;
   justify-content: center;
