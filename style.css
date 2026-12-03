@@ -1065,9 +1065,10 @@ body.bedroom-night {
 .stars-mosaic img {
   display: block;
   width: 100%;
-  aspect-ratio: 3 / 4;
-  object-fit: cover;
-}
+  height: auto;          
+  aspect-ratio: 1 / 1;   
+  object-fit: contain;   
+  background: rgba(0, 0, 0, 0.2);
 
 .star-list {
   display: flex;
