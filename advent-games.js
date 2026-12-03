@@ -886,10 +886,10 @@ function startPendulumGame() {
 
       <p class="game-instructions">Остановите маятник в центральной полосе.</p>
 
-      <div id="pendulum-field" class="pendulum-field">
+       <div id="pendulum-field" class="pendulum-field">
+        <img id="pendulum-arm" class="pendulum-arm" src="clock02.png" alt="Маятник">
         <img class="clock-face" src="clock01.png" alt="Циферблат">
         <div class="pendulum-target" aria-hidden="true"></div>
-        <img id="pendulum-arm" class="pendulum-arm" src="clock02.png" alt="Маятник">
       </div>
 
       <div class="modal-actions">
