@@ -746,17 +746,21 @@ body.bedroom-night {
 
 /* Угадай последовательность */
 
+/* Контейнер гирлянды */
 .sequence-row {
   display: flex;
   justify-content: center;
-  align-items: flex-start; /* Выравниваем по верхнему краю */
+  align-items: flex-start; /* Фонарики прилипают к верхнему краю */
   gap: 5px;
   margin: 8px 0;
-  padding: 16px 5px 0; /* Добавляем отступ сверху и убираем снизу, чтобы фонарики свисали */
   
-  /* Делаем гирлянду чуть выше */
+  /* Отступы: сверху 40px, чтобы освободить место под гирлянду */
+  padding: 40px 5px 10px; 
+  
+  /* Позиционируем гирлянду точно по верху */
   background: url("light07.png") center top / 100% auto no-repeat;
-  min-height: 80px; /* Задаем минимальную высоту, чтобы фонарики не обрезались */
+  min-height: 110px; /* Увеличиваем высоту, чтобы гирлянда не обрезалась */
+  position: relative;
 }
 
 /* Слоты для выбранных фонариков */
@@ -767,13 +771,15 @@ body.bedroom-night {
   width: 48px;
   height: 55px;
   
-  /* Убираем рамки и фон */
   border: 2px solid transparent; 
   border-radius: 0;
   background: transparent;
   
   color: white;
-  position: relative; /* Чтобы не сбивать расположение */
+  position: relative;
+  
+  /* Поднимаем фонарики вверх, чтобы они цеплялись за гирлянду */
+  margin-top: -20px; 
 }
 
 .sequence-slot img {
@@ -864,12 +870,13 @@ body.bedroom-night {
 .pendulum-field {
   position: relative;
   width: min(100%, 300px);
-  height: 320px; 
+  height: 400px; /* Увеличили высоту с 320px до 400px, чтобы маятник поместился */
   margin: 0 auto;
-  overflow: hidden; 
+  overflow: hidden;
   touch-action: none;
 }
 
+/* Сами часы */
 .clock-face {
   position: absolute;
   top: 0;
@@ -877,7 +884,19 @@ body.bedroom-night {
   width: 100%;
   height: auto;
   object-fit: contain;
-  z-index: 1; 
+  z-index: 1; /* Часы поверх маятника */
+}
+
+/* Сам маятник */
+.pendulum-arm {
+  position: absolute;
+  z-index: 0; /* Маятник уходит ЗА часы */
+  top: 220px; /* Опускаем маятник вниз (было 150px). Подбери это число, чтобы он выглядывал ровно из-под домика */
+  left: 50%;
+  width: 40px;
+  height: auto;
+  transform-origin: 50% 0;
+  touch-action: none;
 }
 
 .pendulum-target {
@@ -898,16 +917,6 @@ body.bedroom-night {
   opacity: 0.8;
 }
 
-.pendulum-arm {
-  position: absolute;
-  z-index: 0; 
-  top: 150px; 
-  left: 50%;
-  width: 40px; 
-  height: auto; 
-  transform-origin: 50% 0; 
-  touch-action: none;
-}
 .secret-code-row {
   display: flex;
   gap: 8px;
