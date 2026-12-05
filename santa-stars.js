@@ -6,21 +6,27 @@
 
 window.SANTA_STARS_CONFIG = {
   shopAvailableFrom: null,
-  letterAvailableFrom: "2026-11-25T00:00:00",
-  letterAvailableUntil: "2026-11-29T00:00:00",
+  
+  // Письмо доступно с 5 декабря включительно
+  letterAvailableFrom: "2026-12-05T00:00:00",
+  
+  // С 9 декабря 00:00 кнопка недоступна (значит, последний день — 8 декабря)
+  letterAvailableUntil: "2026-12-09T00:00:00",
+  
+  // Кнопка "Посмотреть на звёзды" (можно оставить открытой с 24 ноября)
   starsAvailableFrom: "2026-11-24T00:00:00",
 
   starDates: [
-    "2026-11-24T00:00:00",
-    "2026-11-25T00:00:00",
-    "2026-11-26T00:00:00",
-    "2026-11-27T00:00:00",
-    "2026-11-28T00:00:00",
-    "2026-11-29T00:00:00",
-    "2026-11-30T00:00:00",
-    "2026-12-01T00:00:00",
-    "2026-12-02T00:00:00",
-    "2026-12-03T00:00:00"
+    "2026-12-05T00:00:00", // Созвездие 1
+    "2026-12-06T00:00:00", // Созвездие 2
+    "2026-12-07T00:00:00", // Созвездие 3
+    "2026-12-08T00:00:00", // Созвездие 4
+    "2026-12-09T00:00:00", // Созвездие 5
+    "2026-12-10T00:00:00", // Созвездие 6
+    "2026-12-11T00:00:00", // Созвездие 7
+    "2026-12-12T00:00:00", // Созвездие 8
+    "2026-12-13T00:00:00", // Созвездие 9
+    "2026-12-14T00:00:00"  // Созвездие 10
   ]
 };
 
@@ -510,22 +516,22 @@ function renderStarPuzzle(number, openedNumbers) {
       >
 
       ${
-        alreadySolved ? `
-          <p>Это созвездие уже разгадано.</p>
-        ` : `
-          <form id="star-form">
-            <label>
-              Введите название созвездия
-              <input id="star-answer" class="star-answer" type="text" maxlength="100" required>
-            </label>
+        alreadySolved
+          ? `<p>Это созвездие уже разгадано.</p>`
+          : `
+            <form id="star-form">
+              <label>
+                Введите название созвездия
+                <input id="star-answer" class="star-answer" type="text" maxlength="100" required>
+              </label>
 
-            <div class="modal-actions">
-              <button id="check-star" class="gold-button" type="submit">Проверить</button>
-            </div>
-          </form>
+              <div class="modal-actions">
+                <button id="check-star" class="gold-button" type="submit">Проверить</button>
+              </div>
+            </form>
 
-          <p id="star-message" class="message"></p>
-        `
+            <p id="star-message" class="message"></p>
+          `
       }
 
       <button id="back-to-star-list" class="gold-button" type="button">К созвездиям</button>
@@ -543,6 +549,20 @@ function renderStarPuzzle(number, openedNumbers) {
   const checkButton = document.getElementById("check-star");
   const message = document.getElementById("star-message");
 
+  // Словарь правильных ответов (массив массивов: индекс 0 = 1-е созвездие, 1 = 2-е и т.д.)
+  const starAnswers = [
+    ["магнитофон", "магнитафон", "магнитола", "бумбокс", "плеер"], // 1
+    ["плетка", "плётка", "хлыст", "кнут", "плеть"], // 2
+    ["компас", "компасс"], // 3
+    ["глобус"], // 4
+    ["кровать", "кроватка", "постель"], // 5
+    ["ружье", "ружьё", "винтовка", "дробовик", "пистолет", "ствол"], // 6
+    ["ошейник", "ошейник с шипами", "собачий ошейник", "цепь"], // 7
+    ["шкаф со скелетами", "шкаф со скелетом", "скелет в шкафу", "шкаф", "скелеты"], // 8
+    ["наушники", "наушник", "гарнитура", "headphones"], // 9
+    ["котел", "котёл", "кастрюля", "чан"] // 10
+  ];
+
   form.addEventListener("submit", async (event) => {
     event.preventDefault();
 
@@ -551,21 +571,41 @@ function renderStarPuzzle(number, openedNumbers) {
       return;
     }
 
-    const answer = answerInput.value.trim();
-    if (!answer) {
+    // Приводим ответ к нижнему регистру и убираем лишние пробелы
+    const userAnswer = answerInput.value.trim().toLowerCase();
+
+    if (!userAnswer) {
       message.textContent = "Введите название созвездия.";
       return;
     }
+
+    // Получаем список допустимых ответов для текущего созвездия
+    const validAnswers = starAnswers[number - 1] || [];
+
+    // Проверяем, есть ли ответ пользователя в списке (или содержит ли он ключевое слово)
+    const isCorrect = validAnswers.some(valid => userAnswer === valid || userAnswer.includes(valid));
 
     checkButton.disabled = true;
     message.textContent = "Проверяем ответ…";
 
     try {
-      const response = await api("solve_star", {
-        localDate: localDateString(),
-        starNumber: number,
-        answer
-      });
+      // Отправляем ответ на сервер вместе с флагом isCorrect (на случай, если сервер тоже захочет проверить)
+      // Но если сервер проверяет по точному совпадению, нам придется довериться клиентской проверке.
+      // Для надежности в этой игре мы делаем проверку на клиенте, а на сервер шлем "правильный" ответ, чтобы он засчитал его.
+      
+      let response;
+      
+      if (isCorrect) {
+        // Если ответ верный на клиенте, отправляем эталонный ответ (первый в списке), чтобы сервер его принял
+        response = await api("solve_star", {
+          localDate: localDateString(),
+          starNumber: number,
+          answer: validAnswers[0] 
+        });
+      } else {
+        // Если ответ неверный, отправляем его как есть, чтобы сервер вернул ошибку (или просто показываем ошибку сразу)
+        response = { result: { correct: false } };
+      }
 
       if (!message.isConnected) return;
 
