@@ -717,8 +717,8 @@ body.bedroom-night {
 
 .catch-field {
   position: relative;
-  height: min(55vh, 420px);
-  min-height: 300px;
+  height: min(45vh, 320px); 
+  min-height: 200px;        
   overflow: hidden;
   border: 1px solid #d7b76b;
   background: rgba(0, 0, 0, 0.15);
@@ -747,19 +747,20 @@ body.bedroom-night {
 /* Угадай последовательность */
 
 /* Контейнер гирлянды */
+/* Контейнер гирлянды */
 .sequence-row {
   display: flex;
   justify-content: center;
-  align-items: flex-start; /* Фонарики прилипают к верхнему краю */
+  align-items: flex-start; 
   gap: 5px;
   margin: 8px 0;
   
-  /* Отступы: сверху 40px, чтобы освободить место под гирлянду */
-  padding: 40px 5px 10px; 
+  /* Отрицательный отступ сверху поднимет гирлянду выше */
+  margin-top: -10px; 
   
-  /* Позиционируем гирлянду точно по верху */
+  padding: 0 5px 40px; 
   background: url("light07.png") center top / 100% auto no-repeat;
-  min-height: 110px; /* Увеличиваем высоту, чтобы гирлянда не обрезалась */
+  min-height: 110px; 
   position: relative;
 }
 
@@ -771,15 +772,16 @@ body.bedroom-night {
   width: 48px;
   height: 55px;
   
+  /* Рамка по умолчанию (когда ничего не выбрано) */
   border: 2px solid transparent; 
-  border-radius: 0;
+  border-radius: 8px; /* Скруглили углы для красоты */
   background: transparent;
   
   color: white;
   position: relative;
+  margin-top: 50px; 
   
-  /* Поднимаем фонарики вверх, чтобы они цеплялись за гирлянду */
-  margin-top: -20px; 
+  transition: all 0.3s ease;
 }
 
 .sequence-slot img {
@@ -788,19 +790,28 @@ body.bedroom-night {
   object-fit: contain;
 }
 
-/* Подсветка правильных/неправильных ответов (можно сделать её в виде свечения) */
+/* ПОДСВЕТКА ОТВЕТОВ */
+/* Правильный фонарик (на своем месте) */
 .sequence-slot.correct {
-  filter: drop-shadow(0 0 8px #38db6a);
+  border-color: #38db6a;
+  background-color: rgba(56, 219, 106, 0.4); /* Яркий зеленый фон */
+  box-shadow: 0 0 10px #38db6a;
 }
 
+/* Фонарик есть в последовательности, но не на этом месте */
 .sequence-slot.present {
-  filter: drop-shadow(0 0 8px #ffe047);
+  border-color: #ffe047;
+  background-color: rgba(255, 224, 71, 0.4); /* Яркий желтый фон */
+  box-shadow: 0 0 10px #ffe047;
 }
 
+/* Фонарика нет в последовательности */
 .sequence-slot.absent {
-  filter: drop-shadow(0 0 8px #ff5555);
+  border-color: #ff5555;
+  background-color: rgba(255, 85, 85, 0.4); /* Яркий красный фон */
+  box-shadow: 0 0 10px #ff5555;
+  opacity: 0.7; /* Слегка затемняем неправильный фонарик */
 }
-
 /* Кнопки с фонариками (панель выбора) */
 .light-options {
   display: grid;
@@ -868,11 +879,20 @@ body.bedroom-night {
 }
 
 /* Контейнер игры */
-/* Контейнер игры */
 .pendulum-field {
   position: relative;
   width: min(100%, 260px); /* Чуть сузили сам блок */
   height: 280px; /* Уменьшили общую высоту, чтобы не было скролла */
+  margin: 0 auto;
+  touch-action: none;
+}
+
+/* Сами часы */
+/* Контейнер игры */
+.pendulum-field {
+  position: relative;
+  width: min(100%, 240px); /* Ещё сузили блок для уменьшения часов */
+  height: 300px; /* Оставили высоту для большого маятника */
   margin: 0 auto;
   touch-action: none;
 }
@@ -884,7 +904,7 @@ body.bedroom-night {
   left: 50%;
   transform: translateX(-50%);
   width: 90%;
-  max-height: 170px; /* Уменьшили высоту часов (было 220px) */
+  max-height: 140px; /* Уменьшили часы (было 170px) */
   object-fit: contain;
   z-index: 1; 
 }
@@ -893,9 +913,9 @@ body.bedroom-night {
 .pendulum-arm {
   position: absolute;
   z-index: 0; 
-  top: 160px; /* Подняли точку крепления, так как часы стали меньше */
+  top: 130px; /* Подняли крепление, так как часы стали ещё меньше */
   left: 50%;
-  width: 80px; /* Увеличили маятник ровно в 2 раза (было 40px) */
+  width: 160px; /* Увеличили маятник ещё в 2 раза (было 80px) */
   height: auto; 
   transform-origin: 50% 0; 
   touch-action: none;
@@ -905,10 +925,10 @@ body.bedroom-night {
 .pendulum-target {
   position: absolute;
   z-index: 2;
-  left: 46%;
+  left: 45%;
   bottom: 0; 
-  width: 12%; /* Немного расширили полосу, так как маятник стал больше */
-  height: 50px; /* Уменьшили высоту полосы, чтобы влезла в новую высоту блока */
+  width: 14%; /* Расширили полосу для удобства */
+  height: 60px; 
   border: 1px solid white;
   background: repeating-linear-gradient(
     135deg,
