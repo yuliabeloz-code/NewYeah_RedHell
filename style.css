@@ -409,30 +409,34 @@ body.bedroom-night {
 
   width: 270px;
   max-width: 100%;
-  min-height: 120px;
+  min-height: 80px;
   padding: 16px 24px;
 
-  border: 0;
-  background-color: transparent;
-  background-image: url("predskaz.png");
-  background-repeat: no-repeat;
-  background-position: center;
-  background-size: 100% 100%;
-
-  color: #fff8df;
+  border: 1px solid rgba(215, 183, 107, 0.4); /* Еле заметная рамка */
+  border-radius: 50px; /* Овальная форма, как на старинных вывесках */
+  
+  background-color: transparent; /* Полностью прозрачный фон */
+  background-image: none;
+  
+  /* Золотой переливающийся текст */
+  color: #e5c976; 
   font: inherit;
   font-size: 18px;
   font-weight: 700;
   text-align: center;
-  text-shadow: 0 2px 4px #33200f;
+  text-transform: uppercase; /* Все буквы заглавные для важности */
+  letter-spacing: 1px;
+  text-shadow: 0 0 10px rgba(229, 201, 118, 0.4);
 
   cursor: pointer;
+  transition: all 0.3s ease;
 }
 
 .prediction-image-button:hover {
-  filter: brightness(1.1);
+  border-color: #d7b76b;
+  background-color: rgba(215, 183, 107, 0.1); /* Легкая золотая заливка при наведении */
+  text-shadow: 0 0 15px rgba(229, 201, 118, 0.8);
 }
-
 .prediction-image-button:focus-visible,
 .zodiac-button:focus-visible {
   outline: 3px solid #fff2aa;
@@ -878,15 +882,6 @@ body.bedroom-night {
   object-fit: cover;
 }
 
-/* Контейнер игры */
-.pendulum-field {
-  position: relative;
-  width: min(100%, 260px); /* Чуть сузили сам блок */
-  height: 280px; /* Уменьшили общую высоту, чтобы не было скролла */
-  margin: 0 auto;
-  touch-action: none;
-}
-
 /* Сами часы */
 /* Контейнер игры */
 .pendulum-field {
@@ -1077,7 +1072,7 @@ body.bedroom-night {
   width: 100%;
   height: auto;
   object-fit: fill; 
-  }
+}
 
 .star-list {
   display: flex;
