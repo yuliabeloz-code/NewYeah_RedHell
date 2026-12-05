@@ -746,20 +746,21 @@ body.bedroom-night {
 
 /* Угадай последовательность */
 
+
 /* Контейнер гирлянды */
 /* Контейнер гирлянды */
 .sequence-row {
   display: flex;
-  justify-content: center;
+  justify-content: space-between; /* Распределяем фонарики равномерно */
   align-items: flex-start; 
   gap: 5px;
   margin: 8px 0;
-  
-  /* Отрицательный отступ сверху поднимет гирлянду выше */
   margin-top: -10px; 
   
-  padding: 0 5px 40px; 
-  background: url("light07.png") center top / 100% auto no-repeat;
+  /* Увеличиваем горизонтальные отступы, чтобы гирлянда выходила за края фонариков */
+  padding: 0 20px 40px; 
+  
+  background: url("light07.png") center top / 110% auto no-repeat; /* Растягиваем гирлянду чуть шире (110%) */
   min-height: 110px; 
   position: relative;
 }
@@ -772,9 +773,8 @@ body.bedroom-night {
   width: 48px;
   height: 55px;
   
-  /* Рамка по умолчанию (когда ничего не выбрано) */
   border: 2px solid transparent; 
-  border-radius: 8px; /* Скруглили углы для красоты */
+  border-radius: 8px; 
   background: transparent;
   
   color: white;
@@ -913,9 +913,9 @@ body.bedroom-night {
 .pendulum-arm {
   position: absolute;
   z-index: 0; 
-  top: 130px; /* Подняли крепление, так как часы стали ещё меньше */
+  top: 130px; /* Оставляем крепление там же */
   left: 50%;
-  width: 160px; /* Увеличили маятник ещё в 2 раза (было 80px) */
+  width: 110px; /* Уменьшили ширину маятника со 160px до 110px */
   height: auto; 
   transform-origin: 50% 0; 
   touch-action: none;
