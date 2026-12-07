@@ -491,8 +491,8 @@ body.bedroom-night {
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: flex-start; /* Прижимаем к верху, чтобы не было пустоты снизу */
-  min-height: calc(100vh - 100px);
+  justify-content: flex-start; 
+  min-height: calc(100vh - 110px);
   padding-top: 10px;
   box-sizing: border-box;
 }
@@ -504,23 +504,23 @@ body.bedroom-night {
   text-align: center;
 }
 
-/* Сетка 3 в ряд для первых 12 ячеек */
+/* Сетка 4 в ряд для первых 12 ячеек */
 .advent-grid-12 {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 8px; /* Отступ между ячейками */
+  grid-template-columns: repeat(4, 1fr); /* Теперь 4 колонки! */
+  gap: 6px; /* Уменьшили отступ, чтобы влезло 4 ячейки */
   width: 100%;
-  max-width: 320px; /* Ограничиваем максимальную ширину, чтобы ячейки были аккуратными */
-  margin-bottom: 8px; /* Отступ до нижних двух ячеек */
+  max-width: 360px; 
+  margin-bottom: 12px;
 }
 
 /* Сетка 2 в ряд для последних 2 ячеек */
 .advent-grid-2 {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
-  gap: 8px;
+  gap: 6px;
   width: 100%;
-  max-width: 320px; /* Такая же ширина, как у первой сетки */
+  max-width: 360px; 
 }
 
 /* Общий стиль для всех ячеек */
@@ -849,6 +849,7 @@ body.bedroom-night {
   touch-action: none;
 }
 
+/* Сами часы */
 .clock-face {
   position: absolute;
   top: 0;
@@ -860,6 +861,7 @@ body.bedroom-night {
   z-index: 2; 
 }
 
+/* Сам маятник */
 .pendulum-arm {
   position: absolute;
   z-index: 1; 
@@ -871,65 +873,49 @@ body.bedroom-night {
   touch-action: none;
 }
 
-/* Зона попадания (дуга) */
+/* Зона попадания (Точка/Мишень) */
 .pendulum-target {
   position: absolute;
   z-index: 0;
   left: 50%; 
   transform: translateX(-50%); 
-  bottom: 10px; 
+  bottom: 15px; 
   
-  width: 200px;
-  height: 100px;
+  width: 50px;
+  height: 50px;
+  border-radius: 50%;
   
-  /* Рисуем прямоугольник с полосками */
-  background: repeating-linear-gradient(
-    45deg,
-    #fff 0,
-    #fff 12px,
-    #c62828 12px,
-    #c62828 24px
+  /* Красно-зеленая мишень */
+  background: radial-gradient(
+    circle, 
+    #38db6a 0%, 
+    #38db6a 35%, 
+    #c62828 35%, 
+    #c62828 70%, 
+    #d7b76b 70%, 
+    #d7b76b 100%
   );
   
-  /* Вырезаем из него дугу */
-  clip-path: polygon(
-    0% 100%, 
-    0% 0%, 
-    10% 0%, 
-    10% 80%, 
-    90% 80%, 
-    90% 0%, 
-    100% 0%, 
-    100% 100%
-  );
-  
-  /* Делаем нижнюю часть дуги круглой */
-  border-radius: 0 0 100px 100px;
+  border: 2px solid #d7b76b;
+  box-shadow: 0 0 15px rgba(56, 219, 106, 0.6); /* Зеленое свечение */
 }
 
-/* Псевдоэлемент для центральной зоны (Красно-зеленая мишень) */
+/* Добавляем стрелочку в центр мишени (для красоты) */
 .pendulum-target::after {
   content: "";
   position: absolute;
+  top: -12px; /* Поднимаем над мишенью */
   left: 50%;
-  bottom: 0; /* Прижимаем к низу дуги */
   transform: translateX(-50%);
   
-  width: 50px;
-  height: 35px;
+  /* Рисуем треугольную стрелку */
+  width: 0;
+  height: 0;
+  border-left: 8px solid transparent;
+  border-right: 8px solid transparent;
+  border-top: 12px solid #38db6a; /* Зеленая стрелка вниз */
   
-  /* Закругляем верх, чтобы вписать в дугу */
-  border-radius: 50px 50px 0 0;
-  
-  /* Яркий зеленый цвет */
-  background-color: #38db6a;
-  
-  /* Добавляем свечение, чтобы выделялось */
-  box-shadow: 0 0 15px rgba(56, 219, 106, 0.8);
-  
-  /* Золотая окантовка */
-  border: 2px solid #d7b76b;
-  border-bottom: none;
+  filter: drop-shadow(0 0 4px #38db6a);
 }
 
 .secret-code-row {
