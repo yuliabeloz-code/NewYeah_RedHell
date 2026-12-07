@@ -490,28 +490,30 @@ body.bedroom-night {
 .advent-container {
   display: flex;
   flex-direction: column;
-  align-items: center;
+  align-items: center; /* Центрируем по горизонтали */
   justify-content: flex-start; 
   min-height: calc(100vh - 110px);
-  padding-top: 10px;
+  
+  /* Опускаем заголовок ниже (отступ сверху) */
+  padding-top: 40px; 
   box-sizing: border-box;
 }
 
 .advent-container h1 {
   margin-top: 0;
-  margin-bottom: 15px;
-  font-size: 22px;
+  margin-bottom: 20px; /* Отступ от заголовка до сетки */
+  font-size: 24px;
   text-align: center;
 }
 
 /* Сетка 4 в ряд для первых 12 ячеек */
 .advent-grid-12 {
   display: grid;
-  grid-template-columns: repeat(4, 1fr); /* Теперь 4 колонки! */
-  gap: 6px; /* Уменьшили отступ, чтобы влезло 4 ячейки */
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px; /* Уменьшили отступ, чтобы сетка была плотнее */
   width: 100%;
-  max-width: 360px; 
-  margin-bottom: 12px;
+  max-width: 320px; /* Ограничиваем ширину для аккуратности */
+  margin-bottom: 8px;
 }
 
 /* Сетка 2 в ряд для последних 2 ячеек */
@@ -520,7 +522,7 @@ body.bedroom-night {
   grid-template-columns: repeat(2, 1fr);
   gap: 6px;
   width: 100%;
-  max-width: 360px; 
+  max-width: 320px; /* Такая же ширина, как у первой сетки */
 }
 
 /* Общий стиль для всех ячеек */
@@ -533,15 +535,18 @@ body.bedroom-night {
   background-color: transparent;
   background-repeat: no-repeat;
   background-position: center;
-  background-size: 100% 100%;
+  background-size: 100% 100%; /* Картинка заполняет всю ячейку */
   font-size: 0;
   cursor: pointer;
   transition: transform 0.2s ease, opacity 0.2s ease;
+  
+  /* Немного скругляем края, если картинки квадратные */
+  border-radius: 4px; 
 }
 
 /* Специфичные стили для 2-х нижних ячеек */
 .advent-grid-2 .advent-cell {
-  aspect-ratio: 3 / 2;
+  aspect-ratio: 2 / 1; /* Делаем их прямоугольными (широкими) */
 }
 
 .advent-cell[data-cell="1"]  { background-image: url("advent01.png"); }
