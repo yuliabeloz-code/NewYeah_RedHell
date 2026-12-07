@@ -997,16 +997,19 @@ function startPendulumGame() {
     });
   }
 
-  function tick(now) {
+    function tick(now) {
     if (!active) return;
 
     const delta = Math.min((now - previousTime) / 1000, 0.1);
     previousTime = now;
 
     if (!manualMode) {
-      const speed = 11.0 + 1.3 * Math.sin(now / 1500);
+      // Увеличили базовую скорость (было 11.0) и разброс скорости
+      const speed = 16.0 + 2.0 * Math.sin(now / 1500); 
       phase += delta * speed;
-      angle = Math.sin(phase) * 35;
+      
+      // Увеличили амплитуду до 60 градусов (было 35)
+      angle = Math.sin(phase) * 60; 
       draw();
     }
 
