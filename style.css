@@ -918,33 +918,59 @@ body.bedroom-night {
   touch-action: none;
 }
 
-/* Зона попадания */
 .pendulum-target {
   position: absolute;
   z-index: 2;
-  left: 50%; /* Центрируем */
-  transform: translateX(-50%); /* Центрируем */
-  bottom: 10px; 
-  width: 120px; /* Ширина дуги */
-  height: 60px; /* Высота дуги */
+  left: 50%; 
+  transform: translateX(-50%); 
+  bottom: 15px; 
   
-  /* Делаем полукруг */
-  border-radius: 120px 120px 0 0;
+  width: 200px;
+  height: 100px;
   
-  /* Золотая рамка и полупрозрачный фон, чтобы было похоже на мишень */
-  border: 1px solid #d7b76b;
+  border-radius: 200px 200px 0 0;
+  
+  /* Основная дуга (красно-белый леденец) */
+  border: 10px solid transparent;
+  border-image: repeating-linear-gradient(
+    45deg,
+    #fff 0,
+    #fff 12px,
+    #c62828 12px,
+    #c62828 24px
+  ) 10;
   border-bottom: none;
   
-  /* Красная/белая штриховка внутри дуги */
-  background: repeating-radial-gradient(
-    circle at 50% 100%,
-    rgba(255, 255, 255, 0.2) 0,
-    rgba(255, 255, 255, 0.2) 7px,
-    rgba(198, 40, 40, 0.4) 7px,
-    rgba(198, 40, 40, 0.4) 14px
-  );
-  box-shadow: 0 0 10px rgba(215, 183, 107, 0.3) inset;
+  background: transparent;
 }
+
+/* Псевдоэлемент для центральной зоны (Красно-зеленая мишень) */
+.pendulum-target::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: -15px;
+  transform: translateX(-50%);
+  
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  
+  /* Делаем мишень более контрастной: зеленый центр, красный ободок */
+  background: radial-gradient(
+    circle, 
+    #38db6a 0%, 
+    #38db6a 40%, 
+    #c62828 40%, 
+    #c62828 80%, 
+    #d7b76b 80%, 
+    #d7b76b 100%
+  );
+  
+  border: 2px solid #d7b76b;
+  box-shadow: 0 0 10px rgba(0,0,0,0.6), inset 0 0 5px rgba(0,0,0,0.5);
+}
+
 .secret-code-row {
   display: flex;
   gap: 8px;
