@@ -769,7 +769,6 @@ body.bedroom-night {
   position: relative;
 }
 
-/* Слоты для выбранных фонариков */
 .sequence-slot {
   display: flex;
   align-items: center;
@@ -788,13 +787,18 @@ body.bedroom-night {
   transition: all 0.3s ease;
 }
 
+/* Поднимаем крайние фонарики выше, так как гирлянда изгибается вверх */
+.sequence-row .sequence-slot:first-child,
+.sequence-row .sequence-slot:last-child {
+  margin-top: 35px; 
+}
+
 .sequence-slot img {
   width: 100%;
   height: 100%;
   object-fit: contain;
 }
 
-/* ПОДСВЕТКА ОТВЕТОВ */
 /* Правильный фонарик (на своем месте) */
 .sequence-slot.correct {
   border-color: #38db6a;
