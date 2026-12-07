@@ -230,27 +230,56 @@ window.renderAdvent = async function () {
     if (currentPage !== "advent" || page !== app) return;
 
     const cells = result.cells || [];
+    
+    // Разделяем ячейки на две группы: первые 12 и последние 2
+    const firstCells = cells.slice(0, 12);
+    const lastCells = cells.slice(12, 14);
 
     app.innerHTML = `
-      <h1>Адвент-календарь</h1>
-      <div class="advent-grid">
-        ${cells.map((cell) => {
-          const index = Number(cell.cell_number) - 1;
-          const date = EXTRA_CONFIG.adventCellDates[index];
-          const unlocked = typeof date === "string" && extraAvailable(date);
+      <div class="advent-container">
+        <h1>Адвент-календарь</h1>
+        
+        <!-- Сетка 3 в ряд для первых 12 ячеек -->
+        <div class="advent-grid-12">
+          ${firstCells.map((cell) => {
+            const index = Number(cell.cell_number) - 1;
+            const date = EXTRA_CONFIG.adventCellDates[index];
+            const unlocked = typeof date === "string" && extraAvailable(date);
 
-          return `
-            <button
-              class="advent-cell"
-              type="button"
-              data-cell="${Number(cell.cell_number)}"
-              ${unlocked ? "" : "disabled"}
-              aria-label="Ячейка ${Number(cell.cell_number)}"
-            >
-              ${Number(cell.cell_number)}
-            </button>
-          `;
-        }).join("")}
+            return `
+              <button
+                class="advent-cell"
+                type="button"
+                data-cell="${Number(cell.cell_number)}"
+                ${unlocked ? "" : "disabled"}
+                aria-label="Ячейка ${Number(cell.cell_number)}"
+              >
+                ${Number(cell.cell_number)}
+              </button>
+            `;
+          }).join("")}
+        </div>
+
+        <!-- Сетка 2 в ряд для последних 2 ячеек -->
+        <div class="advent-grid-2">
+          ${lastCells.map((cell) => {
+            const index = Number(cell.cell_number) - 1;
+            const date = EXTRA_CONFIG.adventCellDates[index];
+            const unlocked = typeof date === "string" && extraAvailable(date);
+
+            return `
+              <button
+                class="advent-cell"
+                type="button"
+                data-cell="${Number(cell.cell_number)}"
+                ${unlocked ? "" : "disabled"}
+                aria-label="Ячейка ${Number(cell.cell_number)}"
+              >
+                ${Number(cell.cell_number)}
+              </button>
+            `;
+          }).join("")}
+        </div>
       </div>
     `;
 
