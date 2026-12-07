@@ -239,7 +239,7 @@ window.renderAdvent = async function () {
       <div class="advent-container">
         <h1>Адвент-календарь</h1>
         
-        <!-- Сетка 3 в ряд для первых 12 ячеек -->
+        <!-- Сетка 4 в ряд для первых 12 ячеек -->
         <div class="advent-grid-12">
           ${firstCells.map((cell) => {
             const index = Number(cell.cell_number) - 1;
@@ -282,7 +282,7 @@ window.renderAdvent = async function () {
         </div>
       </div>
     `;
-
+    
     app.querySelectorAll("[data-cell]").forEach((button) => {
       button.addEventListener("click", () => {
         const number = Number(button.dataset.cell);
