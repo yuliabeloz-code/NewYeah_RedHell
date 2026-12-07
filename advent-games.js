@@ -423,46 +423,29 @@ window.openGamesMenu = function () {
   if (shopButton) {
     shopButton.disabled = false;
     shopButton.addEventListener("click", async () => {
-      // Блокируем кнопку, чтобы не нажать дважды
       shopButton.disabled = true;
       const originalText = shopButton.textContent;
       shopButton.textContent = "Покупаем...";
 
       try {
-        // Сразу пытаемся купить карту
+        // Пытаемся купить карту
         const result = await api("buy_santa_card", {
           localDate: localDateString()
         });
 
         if (result.purchase.insufficient_funds) {
-          // Если конфет не хватает, открываем окно магазина, чтобы показать цену
+          // Если конфет не хватает, открываем окно магазина
           alert("Не хватает конфет. Открываем магазин...");
           if (typeof window.openSantaShop === "function") {
             window.openSantaShop();
           }
         } else {
-          // Если покупка успешна — показываем радостное сообщение
-          modalBody.innerHTML = `
-            <div class="santa-shop">
-              <h2>Покупка успешна!</h2>
-              <p class="message">Вы приобрели эксклюзивную карту за 2027 конфет.</p>
-              <div class="modal-actions">
-                <button id="show-ticket-after-buy" class="gold-button" type="button">Показать билет</button>
-                <button id="back-to-games-after-buy" class="gold-button" type="button">К играм</button>
-              </div>
-            </div>
-          `;
-
-          document.getElementById("show-ticket-after-buy").addEventListener("click", () => {
-            if (typeof window.openSantaShop === "function") {
-              window.openSantaShop(); 
-              // В магазине уже будет написано "Карта куплена" и кнопка "Показать билет"
-            }
-          });
-
-          document.getElementById("back-to-games-after-buy").addEventListener("click", () => {
-            window.openGamesMenu();
-          });
+          // ЕСЛИ ПОКУПКА УСПЕШНА — СРАЗУ ОТКРЫВАЕМ БИЛЕТ
+          // Для этого вызываем openSantaShop, который загрузит данные
+          // и так как карта уже куплена, автоматически отрисует экран с билетом.
+          if (typeof window.openSantaShop === "function") {
+            await window.openSantaShop(); 
+          }
         }
       } catch (error) {
         alert("Ошибка при покупке: " + error.message);
@@ -470,7 +453,7 @@ window.openGamesMenu = function () {
           window.openSantaShop();
         }
       } finally {
-        // Возвращаем кнопку в исходное состояние
+        // Возвращаем кнопку в исходное состояние, если она еще на экране
         if (shopButton.isConnected) {
           shopButton.disabled = false;
           shopButton.textContent = originalText;
