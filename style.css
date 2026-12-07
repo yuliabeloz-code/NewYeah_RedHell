@@ -87,6 +87,7 @@ h2 {
   width: 100%;
   height: auto;
 }
+
 body.bedroom-day {
   background-image: url("room.jpg");
   background-position: center;
@@ -103,9 +104,6 @@ body.bedroom-night {
   background-attachment: fixed;
 }
 
-/*
-  Эти координаты можно подстроить под конкретную картинку гостиной.
-*/
 .room-tree-button {
   position: absolute;
   left: -2%;
@@ -165,18 +163,15 @@ body.bedroom-night {
   z-index: 10;
   left: 50%;
   bottom: max(20px, env(safe-area-inset-bottom));
-
   display: flex;
   justify-content: center;
   align-items: center;
   gap: 20px;
-
   width: max-content;
   padding: 8px;
   border: 1px solid #d7b76b;
   border-radius: 20px;
   background: transparent;
-
   transform: translateX(-50%);
 }
 
@@ -185,18 +180,14 @@ body.bedroom-night {
   width: 100px;
   height: 100px;
   padding: 5px;
-
-  /* Золотая рамка вокруг каждой кнопки */
   border: 1px solid #d7b76b;
   border-radius: 50%;
   background: transparent;
   color: #fff5d6;
-
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-
   cursor: pointer;
 }
 
@@ -212,6 +203,7 @@ body.bedroom-night {
   font-size: 15px;
   line-height: 1;
 }
+
 .modal {
   position: fixed;
   z-index: 20;
@@ -269,6 +261,7 @@ body.bedroom-night {
   display: block;
   width: 100%;
 }
+
 #music-screen {
   width: 100%;
   text-align: center;
@@ -286,13 +279,10 @@ body.bedroom-night {
   flex-direction: column;
   align-items: center;
   gap: 8px;
-
   min-width: 0;
   padding: 10px;
-
   border: 1px solid transparent;
   border-radius: 12px;
-
   background: transparent;
   color: inherit;
   cursor: pointer;
@@ -321,7 +311,6 @@ body.bedroom-night {
   max-width: 420px;
   margin: 24px auto;
   padding: 18px;
-
   border-radius: 12px;
   background: #111;
   color: #fff;
@@ -336,7 +325,6 @@ body.bedroom-night {
   display: block;
   width: 100%;
   margin: 0;
-
   accent-color: #d4af37;
   cursor: pointer;
 }
@@ -344,7 +332,6 @@ body.bedroom-night {
 .player-time {
   display: flex;
   justify-content: space-between;
-
   margin-top: 6px;
   color: #aaa;
   font-size: 12px;
@@ -355,14 +342,12 @@ body.bedroom-night {
   justify-content: center;
   align-items: center;
   gap: 28px;
-
   margin-top: 12px;
 }
 
 .player-controls button {
   padding: 5px;
   border: 0;
-
   background: transparent;
   color: #fff;
   font-size: 25px;
@@ -378,14 +363,12 @@ body.bedroom-night {
   justify-content: center;
   align-items: center;
   gap: 16px;
-
   margin-top: 20px;
 }
 
 .music-pagination span {
   font-size: 14px;
 }
-
 
 .prediction-card {
   display: block;
@@ -394,56 +377,49 @@ body.bedroom-night {
   margin: auto;
   object-fit: contain;
 }
-/* Расположение кнопки предсказания */
+
 .prediction-row {
   display: flex;
   justify-content: center;
   margin-top: 40px;
 }
 
-/* Кнопка с изображением predskaz.png */
 .prediction-image-button {
   display: flex;
   align-items: center;
   justify-content: center;
-
   width: 270px;
   max-width: 100%;
   min-height: 80px;
   padding: 16px 24px;
-
-  border: 1px solid rgba(215, 183, 107, 0.4); /* Еле заметная рамка */
-  border-radius: 50px; /* Овальная форма, как на старинных вывесках */
-  
-  background-color: transparent; /* Полностью прозрачный фон */
+  border: 1px solid rgba(215, 183, 107, 0.4);
+  border-radius: 50px;
+  background-color: transparent;
   background-image: none;
-  
-  /* Золотой переливающийся текст */
-  color: #e5c976; 
+  color: #e5c976;
   font: inherit;
   font-size: 18px;
   font-weight: 700;
   text-align: center;
-  text-transform: uppercase; /* Все буквы заглавные для важности */
+  text-transform: uppercase;
   letter-spacing: 1px;
   text-shadow: 0 0 10px rgba(229, 201, 118, 0.4);
-
   cursor: pointer;
   transition: all 0.3s ease;
 }
 
 .prediction-image-button:hover {
   border-color: #d7b76b;
-  background-color: rgba(215, 183, 107, 0.1); /* Легкая золотая заливка при наведении */
+  background-color: rgba(215, 183, 107, 0.1);
   text-shadow: 0 0 15px rgba(229, 201, 118, 0.8);
 }
+
 .prediction-image-button:focus-visible,
 .zodiac-button:focus-visible {
   outline: 3px solid #fff2aa;
   outline-offset: 3px;
 }
 
-/* Фон области со списком знаков */
 .zodiac-screen {
   padding: 24px;
   border-radius: 16px;
@@ -457,29 +433,24 @@ body.bedroom-night {
   text-align: center;
 }
 
-/* Два столбца: при 12 знаках получится 6 рядов */
 .zodiac-list {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 10px;
 }
 
-/* Кнопки цвета мокко с золотой окантовкой */
 .zodiac-button {
   min-width: 0;
   min-height: 48px;
   padding: 10px 8px;
-
   border: 2px solid #402D21;
   border-radius: 10px;
   background-color: #BCA18E;
   color: #fff8df;
-
   font: inherit;
   font-weight: 700;
   text-align: center;
   overflow-wrap: anywhere;
-
   cursor: pointer;
 }
 
@@ -487,16 +458,13 @@ body.bedroom-night {
   background-color: #a17e65;
 }
 
-/* Отступы для небольших экранов */
 @media (max-width: 380px) {
   .zodiac-screen {
     padding: 16px;
   }
-
   .zodiac-list {
     gap: 8px;
   }
-
   .zodiac-button {
     font-size: 14px;
   }
@@ -514,41 +482,63 @@ body.bedroom-night {
   text-align: center;
   line-height: 1.5;
 }
+
 /* ============================================================
-   Продолжение: адвент, личная комната и игры
+   Адвент-календарь (обновленный)
    ============================================================ */
 
-.advent-grid {
-  display: grid;
-  grid-template-columns: repeat(12, minmax(0, 1fr));
-  gap: 12px;
+.advent-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: calc(100vh - 150px);
+  padding-bottom: 20px;
+  box-sizing: border-box;
+}
 
+.advent-container h1 {
+  margin-top: 0;
+  margin-bottom: 10px;
+  font-size: 24px;
+}
+
+.advent-grid-12 {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
   width: 100%;
-  max-width: 800px;
-  margin: 40px auto 0;
+  max-width: 350px;
+  margin-bottom: 15px;
+}
+
+.advent-grid-2 {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+  width: 100%;
+  max-width: 350px;
 }
 
 .advent-cell {
   display: block;
-  grid-column: span 3; /* Четыре ячейки в ряду */
   width: 100%;
   aspect-ratio: 1 / 1;
-
   padding: 0;
   border: 0;
   background-color: transparent;
   background-repeat: no-repeat;
   background-position: center;
   background-size: 100% 100%;
-
-  /* Числа скрыты, так как они есть на изображениях. */
   font-size: 0;
-
   cursor: pointer;
   transition: transform 0.2s ease, opacity 0.2s ease;
 }
 
-/* Изображение выбирается по номеру ячейки с сервера. */
+.advent-grid-2 .advent-cell {
+  aspect-ratio: 3 / 2;
+}
+
 .advent-cell[data-cell="1"]  { background-image: url("advent01.png"); }
 .advent-cell[data-cell="2"]  { background-image: url("advent02.png"); }
 .advent-cell[data-cell="3"]  { background-image: url("advent03.png"); }
@@ -564,35 +554,21 @@ body.bedroom-night {
 .advent-cell[data-cell="13"] { background-image: url("advent13.png"); }
 .advent-cell[data-cell="14"] { background-image: url("advent14.png"); }
 
-/* Две последние ячейки занимают по половине последнего ряда. */
-.advent-cell[data-cell="13"],
-.advent-cell[data-cell="14"] {
-  grid-column: span 6;
-  aspect-ratio: 3 / 2;
-}
+/* ============================================================
+   Личная комната
+   ============================================================ */
 
-@media (max-width: 480px) {
-  .advent-grid {
-    width: 100%;
-    gap: 6px;
-  }
-}
-/* Общий стиль кнопок */
 .room-action {
   position: fixed;
   z-index: 10;
-
-  /* Размер области нажатия */
   width: 110px;
   padding: 8px;
-
   border: none;
   background: transparent;
   color: #fff5d6;
   cursor: pointer;
 }
 
-/* Общий стиль изображений */
 .room-action img {
   display: block;
   width: 100%;
@@ -601,20 +577,14 @@ body.bedroom-night {
   margin: 0 auto 6px;
 }
 
-/* Общий стиль подписей */
 .room-action span {
   display: block;
   font-size: 13px;
 }
 
-/* =========================
-   КНОПКА «ИГРЫ»
-   ========================= */
-
 #open-games {
-  left: 10%;  /* расстояние от левого края окна */
-  top: 53%;   /* расстояние от верхнего края окна */
-
+  left: 10%;
+  top: 53%;
   width: 100px;
   color: #fff5d6;
 }
@@ -627,14 +597,9 @@ body.bedroom-night {
   font-size: 13px;
 }
 
-/* =========================
-   КНОПКА «ПИСЬМО»
-   ========================= */
-
 #open-letter {
   left: 75%;
   top: 50%;
-
   width: 100px;
   color: #fff5d6;
 }
@@ -647,14 +612,9 @@ body.bedroom-night {
   font-size: 13px;
 }
 
-/* =========================
-   КНОПКА «ЗВЁЗДЫ»
-   ========================= */
-
 #open-stars {
   left: 42%;
   top: 46%;
-
   width: 140px;
   color: #fff5d6;
 }
@@ -666,6 +626,10 @@ body.bedroom-night {
 #open-stars span {
   font-size: 13px;
 }
+
+/* ============================================================
+   Игры (общие стили)
+   ============================================================ */
 
 .candy-line {
   display: flex;
@@ -691,8 +655,7 @@ body.bedroom-night {
   min-height: 390px;
   padding: 12px;
   border-radius: 8px;
-  background:
-    #302017 url("games03.png") center / cover no-repeat;
+  background: #302017 url("games03.png") center / cover no-repeat;
 }
 
 .game-top {
@@ -750,21 +713,15 @@ body.bedroom-night {
 
 /* Угадай последовательность */
 
-
-/* Контейнер гирлянды */
-/* Контейнер гирлянды */
 .sequence-row {
   display: flex;
-  justify-content: space-between; /* Распределяем фонарики равномерно */
+  justify-content: space-between;
   align-items: flex-start; 
   gap: 5px;
   margin: 8px 0;
   margin-top: -10px; 
-  
-  /* Увеличиваем горизонтальные отступы, чтобы гирлянда выходила за края фонариков */
   padding: 0 20px 40px; 
-  
-  background: url("light07.png") center top / 110% auto no-repeat; /* Растягиваем гирлянду чуть шире (110%) */
+  background: url("light07.png") center top / 110% auto no-repeat;
   min-height: 110px; 
   position: relative;
 }
@@ -775,19 +732,15 @@ body.bedroom-night {
   justify-content: center;
   width: 48px;
   height: 55px;
-  
   border: 2px solid transparent; 
   border-radius: 8px; 
   background: transparent;
-  
   color: white;
   position: relative;
   margin-top: 50px; 
-  
   transition: all 0.3s ease;
 }
 
-/* Поднимаем крайние фонарики выше, так как гирлянда изгибается вверх */
 .sequence-row .sequence-slot:first-child,
 .sequence-row .sequence-slot:last-child {
   margin-top: 35px; 
@@ -799,28 +752,25 @@ body.bedroom-night {
   object-fit: contain;
 }
 
-/* Правильный фонарик (на своем месте) */
 .sequence-slot.correct {
   border-color: #38db6a;
-  background-color: rgba(56, 219, 106, 0.4); /* Яркий зеленый фон */
+  background-color: rgba(56, 219, 106, 0.4);
   box-shadow: 0 0 10px #38db6a;
 }
 
-/* Фонарик есть в последовательности, но не на этом месте */
 .sequence-slot.present {
   border-color: #ffe047;
-  background-color: rgba(255, 224, 71, 0.4); /* Яркий желтый фон */
+  background-color: rgba(255, 224, 71, 0.4);
   box-shadow: 0 0 10px #ffe047;
 }
 
-/* Фонарика нет в последовательности */
 .sequence-slot.absent {
   border-color: #ff5555;
-  background-color: rgba(255, 85, 85, 0.4); /* Яркий красный фон */
+  background-color: rgba(255, 85, 85, 0.4);
   box-shadow: 0 0 10px #ff5555;
-  opacity: 0.7; /* Слегка затемняем неправильный фонарик */
+  opacity: 0.7;
 }
-/* Кнопки с фонариками (панель выбора) */
+
 .light-options {
   display: grid;
   grid-template-columns: repeat(6, 1fr);
@@ -830,22 +780,19 @@ body.bedroom-night {
 
 .light-option {
   padding: 0;
-  
-  /* Убираем золотой контур и фон */
   border: none;
   border-radius: 0;
   background: transparent;
-  
   cursor: pointer;
   transition: transform 0.1s ease;
 }
 
 .light-option:hover:not(:disabled) {
-  transform: scale(1.1); /* Немного увеличиваем при наведении */
+  transform: scale(1.1);
 }
 
 .light-option:disabled {
-  opacity: 0.3; /* Выбранные фонарики становятся бледными */
+  opacity: 0.3;
 }
 
 .light-option img {
@@ -854,7 +801,7 @@ body.bedroom-night {
   height: 48px;
   object-fit: contain;
 }
-  
+
 .sequence-history {
   max-height: 200px;
   overflow: auto;
@@ -882,31 +829,31 @@ body.bedroom-night {
 .pair-card img {
   display: block;
   width: 100%;
-    height: 100%;
+  height: 100%;
   object-fit: cover;
 }
+
+/* Маятник */
 
 .pendulum-field {
   position: relative;
   width: min(100%, 240px); 
-  height: 260px; /* Немного уменьшили высоту */
+  height: 260px;
   margin: 0 auto;
   touch-action: none;
 }
 
-/* Сами часы */
 .clock-face {
   position: absolute;
   top: 0;
   left: 50%;
   transform: translateX(-50%);
   width: 90%;
-  max-height: 140px; /* Уменьшили часы (было 170px) */
+  max-height: 140px;
   object-fit: contain;
   z-index: 1; 
 }
 
-/* Сам маятник */
 .pendulum-arm {
   position: absolute;
   z-index: 0; 
@@ -924,13 +871,9 @@ body.bedroom-night {
   left: 50%; 
   transform: translateX(-50%); 
   bottom: 15px; 
-  
   width: 200px;
   height: 100px;
-  
   border-radius: 200px 200px 0 0;
-  
-  /* Основная дуга (красно-белый леденец) */
   border: 10px solid transparent;
   border-image: repeating-linear-gradient(
     45deg,
@@ -940,23 +883,18 @@ body.bedroom-night {
     #c62828 24px
   ) 10;
   border-bottom: none;
-  
   background: transparent;
 }
 
-/* Псевдоэлемент для центральной зоны (Красно-зеленая мишень) */
 .pendulum-target::after {
   content: "";
   position: absolute;
   left: 50%;
   bottom: -15px;
   transform: translateX(-50%);
-  
   width: 44px;
   height: 44px;
   border-radius: 50%;
-  
-  /* Делаем мишень более контрастной: зеленый центр, красный ободок */
   background: radial-gradient(
     circle, 
     #38db6a 0%, 
@@ -966,7 +904,6 @@ body.bedroom-night {
     #d7b76b 80%, 
     #d7b76b 100%
   );
-  
   border: 2px solid #d7b76b;
   box-shadow: 0 0 10px rgba(0,0,0,0.6), inset 0 0 5px rgba(0,0,0,0.5);
 }
@@ -994,6 +931,7 @@ body.bedroom-night {
   background: #26732c;
   color: white;
 }
+
 /* ============================================================
    Магазин Санты
    ============================================================ */
@@ -1016,7 +954,6 @@ body.bedroom-night {
   height: auto;
   margin: 15px auto;
 }
-
 
 /* ============================================================
    Письмо эльфам
@@ -1083,7 +1020,6 @@ body.bedroom-night {
   resize: vertical;
 }
 
-
 /* ============================================================
    Звёзды
    ============================================================ */
@@ -1128,7 +1064,7 @@ body.bedroom-night {
 }
 
 /* ============================================================
-   Меню игр: новый макет (игры слева, магазин Санты справа)
+   Меню игр: новый макет
    ============================================================ */
 
 .games-menu {
@@ -1250,22 +1186,4 @@ body.bedroom-night {
 
 .santa-shop-card h3 {
   margin: 0 0 8px;
-}
-
-/* Переопределение старого navigation без ошибки */
-.navigation {
-  position: fixed;
-  z-index: 10;
-  left: 50%;
-  bottom: max(20px, env(safe-area-inset-bottom));
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  gap: 20px;
-  width: max-content;
-  padding: 8px;
-  border: 1px solid #d7b76b;
-  border-radius: 20px;
-  background: transparent;
-  transform: translateX(-50%);
 }
