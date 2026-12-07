@@ -882,12 +882,10 @@ body.bedroom-night {
   object-fit: cover;
 }
 
-/* Сами часы */
-/* Контейнер игры */
 .pendulum-field {
   position: relative;
-  width: min(100%, 240px); /* Ещё сузили блок для уменьшения часов */
-  height: 300px; /* Оставили высоту для большого маятника */
+  width: min(100%, 240px); 
+  height: 260px; /* Немного уменьшили высоту */
   margin: 0 auto;
   touch-action: none;
 }
@@ -908,9 +906,9 @@ body.bedroom-night {
 .pendulum-arm {
   position: absolute;
   z-index: 0; 
-  top: 130px; /* Оставляем крепление там же */
+  top: 130px; 
   left: 50%;
-  width: 110px; /* Уменьшили ширину маятника со 160px до 110px */
+  width: 70px; 
   height: auto; 
   transform-origin: 50% 0; 
   touch-action: none;
@@ -920,21 +918,29 @@ body.bedroom-night {
 .pendulum-target {
   position: absolute;
   z-index: 2;
-  left: 45%;
-  bottom: 0; 
-  width: 14%; /* Расширили полосу для удобства */
-  height: 60px; 
-  border: 1px solid white;
-  background: repeating-linear-gradient(
-    135deg,
-    #fff 0,
-    #fff 7px,
-    #c62828 7px,
-    #c62828 14px
+  left: 50%; /* Центрируем */
+  transform: translateX(-50%); /* Центрируем */
+  bottom: 10px; 
+  width: 120px; /* Ширина дуги */
+  height: 60px; /* Высота дуги */
+  
+  /* Делаем полукруг */
+  border-radius: 120px 120px 0 0;
+  
+  /* Золотая рамка и полупрозрачный фон, чтобы было похоже на мишень */
+  border: 1px solid #d7b76b;
+  border-bottom: none;
+  
+  /* Красная/белая штриховка внутри дуги */
+  background: repeating-radial-gradient(
+    circle at 50% 100%,
+    rgba(255, 255, 255, 0.2) 0,
+    rgba(255, 255, 255, 0.2) 7px,
+    rgba(198, 40, 40, 0.4) 7px,
+    rgba(198, 40, 40, 0.4) 14px
   );
-  opacity: 0.8;
+  box-shadow: 0 0 10px rgba(215, 183, 107, 0.3) inset;
 }
-
 .secret-code-row {
   display: flex;
   gap: 8px;
