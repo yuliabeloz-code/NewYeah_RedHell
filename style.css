@@ -398,7 +398,7 @@ body.bedroom-night {
 .prediction-row {
   display: flex;
   justify-content: center;
-  margin-top: 20px;
+  margin-top: 40px;
 }
 
 /* Кнопка с изображением predskaz.png */
