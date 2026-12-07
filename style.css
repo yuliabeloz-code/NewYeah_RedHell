@@ -484,7 +484,7 @@ body.bedroom-night {
 }
 
 /* ============================================================
-   Адвент-календарь (обновленный)
+   Адвент-календарь
    ============================================================ */
 
 .advent-container {
@@ -492,32 +492,33 @@ body.bedroom-night {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  height: calc(100vh - 150px);
-  padding-bottom: 20px;
+  height: calc(100vh - 100px); /* Точная высота с учетом меню */
+  padding-bottom: 10px;
   box-sizing: border-box;
 }
 
 .advent-container h1 {
   margin-top: 0;
-  margin-bottom: 10px;
-  font-size: 24px;
+  margin-bottom: 15px;
+  font-size: 22px;
+  display: block;
 }
 
 .advent-grid-12 {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  gap: 10px;
+  gap: 6px;
   width: 100%;
-  max-width: 350px;
-  margin-bottom: 15px;
+  max-width: 280px;
+  margin-bottom: 10px;
 }
 
 .advent-grid-2 {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
-  gap: 10px;
+  gap: 6px;
   width: 100%;
-  max-width: 350px;
+  max-width: 280px;
 }
 
 .advent-cell {
@@ -741,9 +742,10 @@ body.bedroom-night {
   transition: all 0.3s ease;
 }
 
+/* Опустили крайние фонарики на 1 пиксель вниз (36px вместо 35px) */
 .sequence-row .sequence-slot:first-child,
 .sequence-row .sequence-slot:last-child {
-  margin-top: 35px; 
+  margin-top: 36px; 
 }
 
 .sequence-slot img {
@@ -838,7 +840,7 @@ body.bedroom-night {
 .pendulum-field {
   position: relative;
   width: min(100%, 240px); 
-  height: 260px;
+  height: 280px; 
   margin: 0 auto;
   touch-action: none;
 }
@@ -851,12 +853,12 @@ body.bedroom-night {
   width: 90%;
   max-height: 140px;
   object-fit: contain;
-  z-index: 1; 
+  z-index: 2; 
 }
 
 .pendulum-arm {
   position: absolute;
-  z-index: 0; 
+  z-index: 1; 
   top: 130px; 
   left: 50%;
   width: 70px; 
@@ -865,35 +867,36 @@ body.bedroom-night {
   touch-action: none;
 }
 
+/* Зона попадания (надежная дуга) */
 .pendulum-target {
   position: absolute;
-  z-index: 2;
+  z-index: 0;
   left: 50%; 
   transform: translateX(-50%); 
-  bottom: 15px; 
-  width: 200px;
-  height: 100px;
-  border-radius: 200px 200px 0 0;
-  border: 10px solid transparent;
-  border-image: repeating-linear-gradient(
+  bottom: 10px; 
+  width: 220px;
+  height: 110px;
+  background: repeating-linear-gradient(
     45deg,
     #fff 0,
-    #fff 12px,
-    #c62828 12px,
-    #c62828 24px
-  ) 10;
-  border-bottom: none;
-  background: transparent;
+    #fff 10px,
+    #c62828 10px,
+    #c62828 20px
+  );
+  border-radius: 110px 110px 0 0;
+  mask-image: radial-gradient(circle at 50% 100%, transparent 55%, black 56%);
+  -webkit-mask-image: radial-gradient(circle at 50% 100%, transparent 55%, black 56%);
 }
 
+/* Псевдоэлемент для центральной зоны (Красно-зеленая мишень) */
 .pendulum-target::after {
   content: "";
   position: absolute;
   left: 50%;
-  bottom: -15px;
+  bottom: 0;
   transform: translateX(-50%);
-  width: 44px;
-  height: 44px;
+  width: 40px;
+  height: 40px;
   border-radius: 50%;
   background: radial-gradient(
     circle, 
@@ -905,7 +908,7 @@ body.bedroom-night {
     #d7b76b 100%
   );
   border: 2px solid #d7b76b;
-  box-shadow: 0 0 10px rgba(0,0,0,0.6), inset 0 0 5px rgba(0,0,0,0.5);
+  box-shadow: 0 0 10px rgba(0,0,0,0.6);
 }
 
 .secret-code-row {
