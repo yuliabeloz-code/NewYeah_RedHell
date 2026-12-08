@@ -410,7 +410,7 @@ window.openGamesMenu = function () {
               </div>
 
               <button id="santa-shop" class="game-button santa-shop-button" type="button" disabled>
-                Перейти
+                Купить за 2027
               </button>
             </div>
           </div>
@@ -428,36 +428,37 @@ window.openGamesMenu = function () {
       shopButton.textContent = "Покупаем...";
 
       try {
-        // Пытаемся купить карту
         const result = await api("buy_santa_card", {
           localDate: localDateString()
         });
 
         if (result.purchase.insufficient_funds) {
-          // Если конфет не хватает, открываем окно магазина
-          alert("Не хватает конфет. Открываем магазин...");
-          if (typeof window.openSantaShop === "function") {
-            window.openSantaShop();
-          }
-        } else {
-          // ЕСЛИ ПОКУПКА УСПЕШНА — СРАЗУ ОТКРЫВАЕМ БИЛЕТ
-          // Для этого вызываем openSantaShop, который загрузит данные
-          // и так как карта уже куплена, автоматически отрисует экран с билетом.
-          if (typeof window.openSantaShop === "function") {
-            await window.openSantaShop(); 
-          }
-        }
-      } catch (error) {
-        alert("Ошибка при покупке: " + error.message);
-        if (typeof window.openSantaShop === "function") {
-          window.openSantaShop();
-        }
-      } finally {
-        // Возвращаем кнопку в исходное состояние, если она еще на экране
-        if (shopButton.isConnected) {
+          alert("Не хватает конфет для покупки карты.");
           shopButton.disabled = false;
           shopButton.textContent = originalText;
+          return;
         }
+
+        // Если покупка успешна — СРАЗУ ПОКАЗЫВАЕМ БИЛЕТ
+        modalBody.innerHTML = `
+          <div class="santa-shop">
+            <h2>Ваш билет</h2>
+            <img class="ticket-image" src="biletik.png" alt="Билет на уникальную карту">
+            <p class="message">Покажите этот билет администратору в личных сообщениях.</p>
+            <div class="modal-actions">
+              <button id="ticket-back-to-games" class="gold-button" type="button">К играм</button>
+            </div>
+          </div>
+        `;
+
+        document.getElementById("ticket-back-to-games").addEventListener("click", () => {
+          window.openGamesMenu();
+        });
+
+      } catch (error) {
+        alert("Ошибка при покупке: " + error.message);
+        shopButton.disabled = false;
+        shopButton.textContent = originalText;
       }
     });
   }
@@ -997,18 +998,18 @@ function startPendulumGame() {
     });
   }
 
-    function tick(now) {
+  function tick(now) {
     if (!active) return;
 
     const delta = Math.min((now - previousTime) / 1000, 0.1);
     previousTime = now;
 
     if (!manualMode) {
-      // Увеличили базовую скорость (было 11.0) и разброс скорости
-      const speed = 16.0 + 2.0 * Math.sin(now / 1500); 
+      // Плавное изменение скорости: от 12 до 22
+      const speed = 17.0 + 5.0 * Math.sin(now / 800); 
       phase += delta * speed;
       
-      // Увеличили амплитуду до 60 градусов (было 35)
+      // Амплитуда 60 градусов
       angle = Math.sin(phase) * 60; 
       draw();
     }
@@ -1053,7 +1054,7 @@ function startPendulumGame() {
     const dy = Math.max(1, event.clientY - pivotY);
 
     angle = Math.atan2(-dx, dy) * 180 / Math.PI;
-    angle = Math.max(-35, Math.min(35, angle));
+    angle = Math.max(-60, Math.min(60, angle));
 
     draw();
   }
