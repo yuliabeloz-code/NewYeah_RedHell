@@ -1006,7 +1006,7 @@ function startPendulumGame() {
 
     if (!manualMode) {
       // Плавное изменение скорости: от 12 до 22
-      const speed = 15.0 + 5.0 * Math.sin(now / 800); 
+      const speed = 12.0 + 5.0 * Math.sin(now / 800); 
       phase += delta * speed;
       
       // Амплитуда 60 градусов
