@@ -484,24 +484,22 @@ body.bedroom-night {
 }
 
 /* ============================================================
-   Адвент-календарь
+   Адвент-календарь (обновленный, без картинок)
    ============================================================ */
 
 .advent-container {
   display: flex;
   flex-direction: column;
-  align-items: center; /* Центрируем по горизонтали */
+  align-items: center;
   justify-content: flex-start; 
   min-height: calc(100vh - 110px);
-  
-  /* Опускаем заголовок ниже (отступ сверху) */
   padding-top: 40px; 
   box-sizing: border-box;
 }
 
 .advent-container h1 {
   margin-top: 0;
-  margin-bottom: 20px; /* Отступ от заголовка до сетки */
+  margin-bottom: 20px;
   font-size: 24px;
   text-align: center;
 }
@@ -510,9 +508,9 @@ body.bedroom-night {
 .advent-grid-12 {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
-  gap: 6px; /* Уменьшили отступ, чтобы сетка была плотнее */
+  gap: 6px;
   width: 100%;
-  max-width: 320px; /* Ограничиваем ширину для аккуратности */
+  max-width: 320px; 
   margin-bottom: 8px;
 }
 
@@ -522,47 +520,62 @@ body.bedroom-night {
   grid-template-columns: repeat(2, 1fr);
   gap: 6px;
   width: 100%;
-  max-width: 320px; /* Такая же ширина, как у первой сетки */
+  max-width: 320px; 
 }
 
 /* Общий стиль для всех ячеек */
 .advent-cell {
-  display: block;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   width: 100%;
   aspect-ratio: 1 / 1;
   padding: 0;
-  border: 0;
-  background-color: transparent;
-  background-repeat: no-repeat;
-  background-position: center;
-  background-size: 100% 100%; /* Картинка заполняет всю ячейку */
-  font-size: 0;
-  cursor: pointer;
-  transition: transform 0.2s ease, opacity 0.2s ease;
   
-  /* Немного скругляем края, если картинки квадратные */
-  border-radius: 4px; 
+  /* Золотая рамка */
+  border: 2px solid #d7b76b;
+  border-radius: 8px;
+  
+  /* Красно-бордовый градиент */
+  background: radial-gradient(circle at 30% 30%, #8b1c1c, #4a0a0a);
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.5), inset 0 0 10px rgba(0,0,0,0.6);
+  
+  cursor: pointer;
+  transition: transform 0.2s ease, opacity 0.2s ease, box-shadow 0.2s ease;
 }
 
-/* Специфичные стили для 2-х нижних ячеек */
+/* Красивая цифра внутри */
+.advent-cell-number {
+  font-size: 28px;
+  font-weight: 700;
+  color: #fff5d6; 
+  font-family: Georgia, serif;
+  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.9);
+  pointer-events: none;
+}
+
+/* Эффект при наведении */
+.advent-cell:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 12px rgba(215, 183, 107, 0.4), inset 0 0 15px rgba(215,183,107,0.3);
+  border-color: #fce49b;
+}
+
+/* Стили для заблокированных ячеек */
+.advent-cell:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+  filter: grayscale(0.7);
+}
+
+/* Специфичные стили для 2-х нижних ячеек (13 и 14) */
 .advent-grid-2 .advent-cell {
-  aspect-ratio: 2 / 1; /* Делаем их прямоугольными (широкими) */
+  aspect-ratio: 2 / 1; 
 }
 
-.advent-cell[data-cell="1"]  { background-image: url("advent01.png"); }
-.advent-cell[data-cell="2"]  { background-image: url("advent02.png"); }
-.advent-cell[data-cell="3"]  { background-image: url("advent03.png"); }
-.advent-cell[data-cell="4"]  { background-image: url("advent04.png"); }
-.advent-cell[data-cell="5"]  { background-image: url("advent05.png"); }
-.advent-cell[data-cell="6"]  { background-image: url("advent06.png"); }
-.advent-cell[data-cell="7"]  { background-image: url("advent07.png"); }
-.advent-cell[data-cell="8"]  { background-image: url("advent08.png"); }
-.advent-cell[data-cell="9"]  { background-image: url("advent09.png"); }
-.advent-cell[data-cell="10"] { background-image: url("advent10.png"); }
-.advent-cell[data-cell="11"] { background-image: url("advent11.png"); }
-.advent-cell[data-cell="12"] { background-image: url("advent12.png"); }
-.advent-cell[data-cell="13"] { background-image: url("advent13.png"); }
-.advent-cell[data-cell="14"] { background-image: url("advent14.png"); }
+.advent-grid-2 .advent-cell-number {
+  font-size: 36px; 
+}
 
 /* ============================================================
    Личная комната
@@ -751,7 +764,6 @@ body.bedroom-night {
   transition: all 0.3s ease;
 }
 
-/* Опустили крайние фонарики на 1 пиксель вниз (36px вместо 35px) */
 .sequence-row .sequence-slot:first-child,
 .sequence-row .sequence-slot:last-child {
   margin-top: 36px; 
@@ -854,7 +866,6 @@ body.bedroom-night {
   touch-action: none;
 }
 
-/* Сами часы */
 .clock-face {
   position: absolute;
   top: 0;
@@ -866,7 +877,6 @@ body.bedroom-night {
   z-index: 2; 
 }
 
-/* Сам маятник */
 .pendulum-arm {
   position: absolute;
   z-index: 1; 
@@ -878,19 +888,15 @@ body.bedroom-night {
   touch-action: none;
 }
 
-/* Зона попадания (Точка/Мишень) */
 .pendulum-target {
   position: absolute;
   z-index: 0;
   left: 50%; 
   transform: translateX(-50%); 
   bottom: 15px; 
-  
   width: 50px;
   height: 50px;
   border-radius: 50%;
-  
-  /* Красно-зеленая мишень */
   background: radial-gradient(
     circle, 
     #38db6a 0%, 
@@ -900,26 +906,21 @@ body.bedroom-night {
     #d7b76b 70%, 
     #d7b76b 100%
   );
-  
   border: 2px solid #d7b76b;
-  box-shadow: 0 0 15px rgba(56, 219, 106, 0.6); /* Зеленое свечение */
+  box-shadow: 0 0 15px rgba(56, 219, 106, 0.6);
 }
 
-/* Добавляем стрелочку в центр мишени (для красоты) */
 .pendulum-target::after {
   content: "";
   position: absolute;
-  top: -12px; /* Поднимаем над мишенью */
+  top: -12px; 
   left: 50%;
   transform: translateX(-50%);
-  
-  /* Рисуем треугольную стрелку */
   width: 0;
   height: 0;
   border-left: 8px solid transparent;
   border-right: 8px solid transparent;
-  border-top: 12px solid #38db6a; /* Зеленая стрелка вниз */
-  
+  border-top: 12px solid #38db6a;
   filter: drop-shadow(0 0 4px #38db6a);
 }
 
@@ -968,8 +969,8 @@ body.bedroom-night {
   max-width: 420px;
   height: auto;
   margin: 15px auto;
-  border-radius: 8px; /* Добавили скругление для красоты */
-  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.5); /* Легкая тень */
+  border-radius: 8px; 
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.5); 
 }
 
 /* ============================================================
