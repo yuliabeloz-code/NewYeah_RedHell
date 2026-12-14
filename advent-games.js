@@ -260,7 +260,7 @@ window.renderAdvent = async function () {
           }).join("")}
         </div>
 
-        <!-- Сетка 2 в ряд для последних 2 ячеек -->
+                <!-- Сетка 2 в ряд для последних 2 ячеек -->
         <div class="advent-grid-2">
           ${lastCells.map((cell) => {
             const index = Number(cell.cell_number) - 1;
@@ -280,37 +280,8 @@ window.renderAdvent = async function () {
             `;
           }).join("")}
         </div>
-    
-    app.querySelectorAll("[data-cell]").forEach((button) => {
-      button.addEventListener("click", () => {
-        const number = Number(button.dataset.cell);
-        const index = number - 1;
-
-        if (!extraAvailable(EXTRA_CONFIG.adventCellDates[index])) return;
-
-        const cell = cells.find((item) => Number(item.cell_number) === number);
-        if (!cell) return;
-
-        const task = cell.task || {};
-
-        openModal();
-        modalBody.innerHTML = `
-          <h2>Ячейка ${number}</h2>
-          <div class="task">
-            <h2>${escapeHtml(task.title || "")}</h2>
-            <p>${escapeHtml(task.description || "")}</p>
-          </div>
-        `;
-      });
-    });
-  } catch (error) {
-    if (currentPage !== "advent") return;
-    app.innerHTML = `
-      <h1>Адвент-календарь</h1>
-      <p class="message">${escapeHtml(error.message)}</p>
-    `;
-  }
-};
+      </div>
+    `; // 
 
 /*
   ============================================================
