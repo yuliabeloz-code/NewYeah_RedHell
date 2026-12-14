@@ -254,7 +254,7 @@ window.renderAdvent = async function () {
                 ${unlocked ? "" : "disabled"}
                 aria-label="Ячейка ${Number(cell.cell_number)}"
               >
-                ${Number(cell.cell_number)}
+                <span class="advent-cell-number">${Number(cell.cell_number)}</span>
               </button>
             `;
           }).join("")}
@@ -275,13 +275,11 @@ window.renderAdvent = async function () {
                 ${unlocked ? "" : "disabled"}
                 aria-label="Ячейка ${Number(cell.cell_number)}"
               >
-                ${Number(cell.cell_number)}
+                <span class="advent-cell-number">${Number(cell.cell_number)}</span>
               </button>
             `;
           }).join("")}
         </div>
-      </div>
-    `;
     
     app.querySelectorAll("[data-cell]").forEach((button) => {
       button.addEventListener("click", () => {
