@@ -290,22 +290,22 @@ function renderElfLetter(letterState) {
 
       <form id="elf-form" class="elf-form">
         <label>
-          Описание уникального дизайна подарка
+         Опишите, что изменить (цвет, фигурки и т.д.)
           <textarea id="gift-design" maxlength="300" required></textarea>
         </label>
 
         <label>
-          Имя отправителя
+          Имя отправителя + юз
           <input id="sender-name" type="text" maxlength="60" required>
         </label>
 
         <label>
-          Имя получателя
+          Имя получателя + юз
           <input id="recipient-name" type="text" maxlength="60" required>
         </label>
 
         <label>
-          Поздравление из четырёх предложений
+          Короткое поздравление до 4х предложений
           <textarea id="greeting" maxlength="400" required></textarea>
         </label>
 
