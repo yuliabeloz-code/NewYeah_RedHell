@@ -420,17 +420,23 @@ body.bedroom-night {
   outline-offset: 3px;
 }
 
+/* ============================================================
+   Знак зодиака (в стиле бота)
+   ============================================================ */
+
 .zodiac-screen {
-  padding: 24px;
-  border-radius: 16px;
-  background-color: #492D21;
-  color: #fff8df;
+  padding: 18px;
+  border-radius: 12px;
+  background: rgba(36, 27, 22, 0.92);
+  border: 1px solid #d7b76b;
+  color: #fff5d6;
 }
 
 .zodiac-screen h2 {
-  margin: 0 0 20px;
-  color: #fff8df;
+  margin: 0 0 16px;
+  color: #fff5d6;
   text-align: center;
+  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.9);
 }
 
 .zodiac-list {
@@ -442,25 +448,31 @@ body.bedroom-night {
 .zodiac-button {
   min-width: 0;
   min-height: 48px;
-  padding: 10px 8px;
-  border: 2px solid #402D21;
+  padding: 12px 10px;
+  border: 1px solid #d7b76b;
   border-radius: 10px;
-  background-color: #BCA18E;
-  color: #fff8df;
+  background: rgba(75, 53, 32, 0.85);
+  color: #fff5d6;
   font: inherit;
   font-weight: 700;
   text-align: center;
   overflow-wrap: anywhere;
   cursor: pointer;
+  transition: background 0.15s ease, transform 0.15s ease;
 }
 
-.zodiac-button:hover {
-  background-color: #a17e65;
+.zodiac-button:hover:not(:disabled) {
+  background: rgba(95, 68, 42, 0.95);
+  transform: translateY(-1px);
+}
+
+.zodiac-button:active:not(:disabled) {
+  transform: translateY(1px);
 }
 
 @media (max-width: 380px) {
   .zodiac-screen {
-    padding: 16px;
+    padding: 14px;
   }
   .zodiac-list {
     gap: 8px;
@@ -539,9 +551,7 @@ body.bedroom-night {
   cursor: pointer;
 
   background:
-    /* внутренний тёплый блик */
     radial-gradient(circle at 30% 25%, rgba(255,255,255,0.25), transparent 45%),
-    /* основная заливка будет переопределена по nth-child ниже */
     linear-gradient(145deg, #7a1212, #4a0a0a);
 
   box-shadow:
@@ -589,7 +599,7 @@ body.bedroom-night {
   pointer-events: none;
 }
 
-/* Чередование цветов карточек — как на референсе */
+/* Чередование цветов карточек */
 .advent-cell:nth-child(3n + 1) {
   background:
     radial-gradient(circle at 30% 25%, rgba(255,255,255,0.28), transparent 45%),
@@ -608,7 +618,7 @@ body.bedroom-night {
     linear-gradient(145deg, #e9d7a3, #c9b27a);
 }
 
-/* Для кремовых карточек текст темнее, чтобы читался */
+/* Для кремовых карточек текст темнее */
 .advent-cell:nth-child(3n) .advent-cell-number {
   color: #4a2a12;
   text-shadow:
@@ -625,6 +635,20 @@ body.bedroom-night {
   font-size: 40px;
 }
 
+/* 14-я ячейка — кремовая (как на референсе) */
+.advent-grid-2 .advent-cell:nth-child(2) {
+  background:
+    radial-gradient(circle at 30% 25%, rgba(255,255,255,0.35), transparent 45%),
+    linear-gradient(145deg, #e9d7a3, #c9b27a);
+}
+
+.advent-grid-2 .advent-cell:nth-child(2) .advent-cell-number {
+  color: #4a2a12;
+  text-shadow:
+    0 1px 0 #fff7dc,
+    0 2px 4px rgba(0,0,0,0.35);
+}
+
 /* Наведение / фокус */
 .advent-cell:hover:not(:disabled) {
   transform: translateY(-2px);
@@ -635,16 +659,11 @@ body.bedroom-night {
   border-color: #fce49b;
 }
 
-/* Заблокированные (дата не наступила) */
+/* Заблокированные */
 .advent-cell:disabled {
   cursor: not-allowed;
   filter: grayscale(0.65) brightness(0.75);
   opacity: 0.7;
-}
-
-/* На всякий случай убираем старые фоны, если они где-то остались */
-.advent-cell[data-cell] {
-  background-image: none;
 }
 
 /* ============================================================
