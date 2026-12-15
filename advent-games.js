@@ -509,7 +509,7 @@ function startCatchGame() {
         <span>⏱ <span id="catch-time">${duration}</span></span>
       </div>
 
-      <p class="game-instructions">Перемещайте мешок пальцем или мышью.</p>
+      <p class="game-instructions">Перемещайте мешок пальцем.</p>
 
       <div id="catch-field" class="catch-field">
         <img id="catch-basket" class="catch-basket" src="box07.png" alt="Мешок">
