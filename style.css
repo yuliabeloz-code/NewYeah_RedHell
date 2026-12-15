@@ -484,97 +484,167 @@ body.bedroom-night {
 }
 
 /* ============================================================
-   Адвент-календарь (обновленный, без картинок)
+   Адвент-календарь (стильный CSS-дизайн)
    ============================================================ */
 
 .advent-container {
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: flex-start; 
+  justify-content: flex-start;
   min-height: calc(100vh - 110px);
-  padding-top: 40px; 
+  padding-top: 30px;
   box-sizing: border-box;
 }
 
 .advent-container h1 {
-  margin-top: 0;
-  margin-bottom: 20px;
+  margin: 0 0 18px;
   font-size: 24px;
   text-align: center;
+  color: #fff5d6;
+  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.9);
 }
 
-/* Сетка 4 в ряд для первых 12 ячеек */
+/* Сетка 4 в ряд */
 .advent-grid-12 {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
-  gap: 6px;
+  gap: 8px;
   width: 100%;
-  max-width: 320px; 
-  margin-bottom: 8px;
+  max-width: 340px;
+  margin-bottom: 10px;
 }
 
-/* Сетка 2 в ряд для последних 2 ячеек */
+/* Сетка 2 в ряд */
 .advent-grid-2 {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
-  gap: 6px;
+  gap: 8px;
   width: 100%;
-  max-width: 320px; 
+  max-width: 340px;
 }
 
-/* Общий стиль для всех ячеек */
+/* Общий вид карточки */
 .advent-cell {
+  position: relative;
   display: flex;
   align-items: center;
   justify-content: center;
   width: 100%;
   aspect-ratio: 1 / 1;
   padding: 0;
-  
-  /* Золотая рамка */
-  border: 2px solid #d7b76b;
-  border-radius: 8px;
-  
-  /* Красно-бордовый градиент */
-  background: radial-gradient(circle at 30% 30%, #8b1c1c, #4a0a0a);
-  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.5), inset 0 0 10px rgba(0,0,0,0.6);
-  
+  border: 3px solid #d7b76b;
+  border-radius: 10px;
+  overflow: hidden;
   cursor: pointer;
-  transition: transform 0.2s ease, opacity 0.2s ease, box-shadow 0.2s ease;
+
+  background:
+    /* внутренний тёплый блик */
+    radial-gradient(circle at 30% 25%, rgba(255,255,255,0.25), transparent 45%),
+    /* основная заливка будет переопределена по nth-child ниже */
+    linear-gradient(145deg, #7a1212, #4a0a0a);
+
+  box-shadow:
+    0 4px 10px rgba(0,0,0,0.6),
+    inset 0 0 0 1px rgba(255,245,214,0.15),
+    inset 0 0 18px rgba(0,0,0,0.55);
+
+  transition: transform 0.15s ease, box-shadow 0.15s ease, filter 0.15s ease;
 }
 
-/* Красивая цифра внутри */
-.advent-cell-number {
-  font-size: 28px;
-  font-weight: 700;
-  color: #fff5d6; 
-  font-family: Georgia, serif;
-  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.9);
+/* Золотая внутренняя рамка */
+.advent-cell::before {
+  content: "";
+  position: absolute;
+  inset: 5px;
+  border: 1px solid rgba(215, 183, 107, 0.75);
+  border-radius: 6px;
   pointer-events: none;
 }
 
-/* Эффект при наведении */
-.advent-cell:hover:not(:disabled) {
-  transform: translateY(-2px);
-  box-shadow: 0 6px 12px rgba(215, 183, 107, 0.4), inset 0 0 15px rgba(215,183,107,0.3);
-  border-color: #fce49b;
+/* Лёгкий «снежный» блик в углу */
+.advent-cell::after {
+  content: "";
+  position: absolute;
+  top: -20%;
+  left: -20%;
+  width: 60%;
+  height: 60%;
+  background: radial-gradient(circle, rgba(255,255,255,0.25), transparent 70%);
+  pointer-events: none;
 }
 
-/* Стили для заблокированных ячеек */
-.advent-cell:disabled {
-  cursor: not-allowed;
-  opacity: 0.5;
-  filter: grayscale(0.7);
+/* Крупный номер */
+.advent-cell-number {
+  position: relative;
+  z-index: 2;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 30px;
+  font-weight: 700;
+  color: #fff3cf;
+  text-shadow:
+    0 2px 0 #6b1a1a,
+    0 3px 6px rgba(0,0,0,0.9),
+    0 0 12px rgba(215,183,107,0.35);
+  pointer-events: none;
 }
 
-/* Специфичные стили для 2-х нижних ячеек (13 и 14) */
+/* Чередование цветов карточек — как на референсе */
+.advent-cell:nth-child(3n + 1) {
+  background:
+    radial-gradient(circle at 30% 25%, rgba(255,255,255,0.28), transparent 45%),
+    linear-gradient(145deg, #8b1c1c, #4a0a0a);
+}
+
+.advent-cell:nth-child(3n + 2) {
+  background:
+    radial-gradient(circle at 30% 25%, rgba(255,255,255,0.22), transparent 45%),
+    linear-gradient(145deg, #1e5a2e, #0d2a16);
+}
+
+.advent-cell:nth-child(3n) {
+  background:
+    radial-gradient(circle at 30% 25%, rgba(255,255,255,0.35), transparent 45%),
+    linear-gradient(145deg, #e9d7a3, #c9b27a);
+}
+
+/* Для кремовых карточек текст темнее, чтобы читался */
+.advent-cell:nth-child(3n) .advent-cell-number {
+  color: #4a2a12;
+  text-shadow:
+    0 1px 0 #fff7dc,
+    0 2px 4px rgba(0,0,0,0.35);
+}
+
+/* Нижние две ячейки — широкие */
 .advent-grid-2 .advent-cell {
-  aspect-ratio: 2 / 1; 
+  aspect-ratio: 2 / 1;
 }
 
 .advent-grid-2 .advent-cell-number {
-  font-size: 36px; 
+  font-size: 40px;
+}
+
+/* Наведение / фокус */
+.advent-cell:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow:
+    0 8px 16px rgba(0,0,0,0.65),
+    0 0 14px rgba(215,183,107,0.45),
+    inset 0 0 22px rgba(0,0,0,0.55);
+  border-color: #fce49b;
+}
+
+/* Заблокированные (дата не наступила) */
+.advent-cell:disabled {
+  cursor: not-allowed;
+  filter: grayscale(0.65) brightness(0.75);
+  opacity: 0.7;
+}
+
+/* На всякий случай убираем старые фоны, если они где-то остались */
+.advent-cell[data-cell] {
+  background-image: none;
 }
 
 /* ============================================================
