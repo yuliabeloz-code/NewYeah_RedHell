@@ -5,8 +5,16 @@
 const CONFIG = {
   apiUrl: "https://egpenpcljhhicmngdgqv.supabase.co/functions/v1/mini-app",
 
-  treeAvailableFrom: "2026-11-20T00:00:00",
-  musicAvailableFrom: "2026-11-20T00:00:00",
+  // Кнопка "Ёлка" появляется с 22 декабря и без срока.
+  treeAvailableFrom: "2026-12-22T00:00:00",
+
+  // Кнопка "Музыка" появляется только с 21 декабря.
+  musicAvailableFrom: "2026-12-21T00:00:00",
+
+  // Украшать ёлку можно до 25 декабря включительно.
+  // 26 декабря 00:00 — уже нельзя.
+  treeDecorateUntil: "2026-12-26T00:00:00",
+
   predictionAvailableFrom: "2026-11-20T00:00:00",
 
   backgroundMusic: "background.mp3",
@@ -74,6 +82,11 @@ function escapeHtml(value) {
 function availableFrom(dateString) {
   const date = new Date(dateString);
   return Number.isFinite(date.getTime()) && Date.now() >= date.getTime();
+}
+
+function treeDecorationOpen() {
+  const until = new Date(CONFIG.treeDecorateUntil);
+  return Number.isFinite(until.getTime()) && Date.now() < until.getTime();
 }
 
 function isDaytime() {
@@ -252,25 +265,35 @@ function renderHome() {
     <div class="room-frame">
       <img class="room-image" src="${roomImage}" alt="Гостиная">
 
-      <button
-        id="tree-button"
-        class="room-tree-button"
-        type="button"
-        aria-label="Открыть ёлку"
-        ${treeEnabled ? "" : "disabled"}
-      >
-        ${treeMarkup()}
-      </button>
+      ${
+        treeEnabled
+          ? `
+            <button
+              id="tree-button"
+              class="room-tree-button"
+              type="button"
+              aria-label="Открыть ёлку"
+            >
+              ${treeMarkup()}
+            </button>
+          `
+          : ""
+      }
 
-      <button
-        id="music-button"
-        class="room-music-button"
-        type="button"
-        aria-label="Открыть музыку"
-        ${musicEnabled ? "" : "disabled"}
-      >
-        <img src="music.png" alt="">
-      </button>
+      ${
+        musicEnabled
+          ? `
+            <button
+              id="music-button"
+              class="room-music-button"
+              type="button"
+              aria-label="Открыть музыку"
+            >
+              <img src="music.png" alt="">
+            </button>
+          `
+          : ""
+      }
     </div>
 
     ${predictionEnabled ? `
@@ -283,10 +306,10 @@ function renderHome() {
   `;
 
   document.getElementById("tree-button")
-    .addEventListener("click", openTree);
+    ?.addEventListener("click", openTree);
 
   document.getElementById("music-button")
-    .addEventListener("click", openMusic);
+    ?.addEventListener("click", openMusic);
 
   document.getElementById("prediction-button")
     ?.addEventListener("click", openZodiacList);
@@ -368,6 +391,8 @@ function openTree() {
 }
 
 function renderTreeModal() {
+  const canDecorate = treeDecorationOpen();
+
   modalBody.innerHTML = `
     <h2>Общая ёлка</h2>
 
@@ -376,9 +401,15 @@ function renderTreeModal() {
     </div>
 
     <div class="modal-actions">
-      <label class="gold-button" for="toy-file">Украсить ёлку</label>
-      <input id="toy-file" type="file" accept="image/png" class="hidden">
-      <button id="save-toy" class="gold-button" type="button" disabled>Сохранить</button>
+      ${
+        canDecorate
+          ? `
+            <label class="gold-button" for="toy-file">Украсить ёлку</label>
+            <input id="toy-file" type="file" accept="image/png" class="hidden">
+            <button id="save-toy" class="gold-button" type="button" disabled>Сохранить</button>
+          `
+          : `<p class="message">Украшение ёлки завершено 25 декабря.</p>`
+      }
     </div>
   `;
 
@@ -389,10 +420,10 @@ function renderTreeModal() {
   });
 
   document.getElementById("toy-file")
-    .addEventListener("change", handleToySelection);
+    ?.addEventListener("change", handleToySelection);
 
   document.getElementById("save-toy")
-    .addEventListener("click", saveToy);
+    ?.addEventListener("click", saveToy);
 }
 
 function handleToySelection(event) {
