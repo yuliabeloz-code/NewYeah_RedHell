@@ -15,7 +15,8 @@ const CONFIG = {
   // 26 декабря 00:00 — уже нельзя.
   treeDecorateUntil: "2026-12-26T00:00:00",
 
-  predictionAvailableFrom: "2026-11-20T00:00:00",
+  // Кнопка "Получить предсказание" активна только с 1 января 2027.
+  predictionAvailableFrom: "2027-01-01T00:00:00",
 
   backgroundMusic: "background.mp3",
 
@@ -296,13 +297,17 @@ function renderHome() {
       }
     </div>
 
-    ${predictionEnabled ? `
-      <div class="prediction-row">
-        <button id="prediction-button" class="prediction-image-button" type="button">
-          <span>Получить предсказание</span>
-        </button>
-      </div>
-    ` : ""}
+    <div class="prediction-row">
+      <button
+        id="prediction-button"
+        class="prediction-image-button"
+        type="button"
+        ${predictionEnabled ? "" : "disabled"}
+      >
+        <span>Получить предсказание</span>
+      </button>
+      ${predictionEnabled ? "" : `<p class="prediction-hint">Доступно с 1 января</p>`}
+    </div>
   `;
 
   document.getElementById("tree-button")
