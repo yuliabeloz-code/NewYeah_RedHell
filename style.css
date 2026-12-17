@@ -481,7 +481,12 @@ body.bedroom-night {
     font-size: 14px;
   }
 }
-
+.prediction-hint {
+  margin-top: 6px;
+  font-size: 13px;
+  opacity: 0.8;
+  text-align: center;
+}
 .task {
   margin: 12px 0;
   padding: 12px;
