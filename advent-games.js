@@ -23,8 +23,9 @@ const EXTRA_CONFIG = {
   ],
 
   gamesAvailableFrom: null,
-  letterAvailableFrom: null,
-  starsAvailableFrom: null,
+  letterAvailableFrom: "2026-12-26T00:00:00",
+  letterAvailableUntil: "2026-12-30T00:00:00",
+  starsAvailableFrom: "2026-12-22T00:00:00",
 
   gameDurationSeconds: 60
 };
@@ -325,6 +326,18 @@ window.renderBedroom = function () {
     ? 'url("room.jpg")'
     : 'url("roomnight.jpg")';
 
+  const letterStart = new Date(EXTRA_CONFIG.letterAvailableFrom).getTime();
+  const letterEnd = new Date(EXTRA_CONFIG.letterAvailableUntil).getTime();
+  const now = Date.now();
+
+  const letterOpen =
+    Number.isFinite(letterStart) &&
+    Number.isFinite(letterEnd) &&
+    now >= letterStart &&
+    now < letterEnd;
+
+  const starsOpen = extraAvailable(EXTRA_CONFIG.starsAvailableFrom);
+
   app.innerHTML = `
     <h1>Личная комната</h1>
 
@@ -333,14 +346,18 @@ window.renderBedroom = function () {
         <img src="games.png" alt="">
         <span>Игры</span>
       </button>
-      <button id="open-letter" class="room-action" type="button">
-        <img src="owl.png" alt="">
-        <span>Письмо</span>
-      </button>
-      <button id="open-stars" class="room-action" type="button">
-        <img src="space.png" alt="">
-        <span>Звёзды</span>
-      </button>
+      ${letterOpen ? `
+        <button id="open-letter" class="room-action" type="button">
+          <img src="owl.png" alt="">
+          <span>Письмо</span>
+        </button>
+      ` : ""}
+      ${starsOpen ? `
+        <button id="open-stars" class="room-action" type="button">
+          <img src="space.png" alt="">
+          <span>Звёзды</span>
+        </button>
+      ` : ""}
     </div>
   `;
 
@@ -350,21 +367,27 @@ window.renderBedroom = function () {
     }
   });
 
-  document.getElementById("open-letter").addEventListener("click", () => {
-    if (typeof window.openElfLetter === "function") {
-      window.openElfLetter();
-    } else {
-      alert("Раздел «Письмо» ещё загружается. Попробуйте снова.");
-    }
-  });
+  const letterButton = document.getElementById("open-letter");
+  if (letterButton) {
+    letterButton.addEventListener("click", () => {
+      if (typeof window.openElfLetter === "function") {
+        window.openElfLetter();
+      } else {
+        alert("Раздел «Письмо» ещё загружается. Попробуйте снова.");
+      }
+    });
+  }
 
-  document.getElementById("open-stars").addEventListener("click", () => {
-    if (typeof window.openStars === "function") {
-      window.openStars();
-    } else {
-      alert("Раздел «Звёзды» ещё загружается. Попробуйте снова.");
-    }
-  });
+  const starsButton = document.getElementById("open-stars");
+  if (starsButton) {
+    starsButton.addEventListener("click", () => {
+      if (typeof window.openStars === "function") {
+        window.openStars();
+      } else {
+        alert("Раздел «Звёзды» ещё загружается. Попробуйте снова.");
+      }
+    });
+  }
 };
 
 /*
