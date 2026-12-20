@@ -120,8 +120,8 @@ body.bedroom-night {
 
 .room-music-button {
   position: absolute;
-  right: 21%;
-  bottom: 24%;
+  right: 22%;
+  bottom: 31%;
   width: 11%;
   padding: 0;
   border: 0;
@@ -132,6 +132,7 @@ body.bedroom-night {
 .room-music-button img {
   display: block;
   width: 100%;
+  height: auto;
 }
 
 .tree-stage {
