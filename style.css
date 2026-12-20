@@ -120,12 +120,13 @@ body.bedroom-night {
 
 .room-music-button {
   position: absolute;
-  right: 19%;
-  bottom: 37%;
-  width: 15%;
+  right: 21%;
+  bottom: 24%;
+  width: 11%;
   padding: 0;
   border: 0;
   background: transparent;
+  filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.45));
 }
 
 .room-music-button img {
