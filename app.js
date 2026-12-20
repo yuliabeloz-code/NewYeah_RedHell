@@ -21,8 +21,11 @@ const CONFIG = {
   backgroundMusic: "background.mp3",
 
   songs: [
-    { title: "Песня 1", file: "music01.mp3", image: "vinyl01.png" },
-    { title: "Песня 2", file: "music02.mp3", image: "vinyl02.png" }
+    { title: "Потолок ледяной", file: "music01.mp3", image: "vinyl01.png" },
+    { title: "Новогодняя", file: "music02.mp3", image: "vinyl02.png" },
+    { title: "its beginning to look like christmas", file: "music03.mp3", image: "vinyl03.png" },
+    { title: "Carol of the Bells", file: "music04.mp3", image: "vinyl04.png" },
+    { title: "Новогодняя", file: "music05.mp3", image: "vinyl01.png" }
   ]
 };
 
