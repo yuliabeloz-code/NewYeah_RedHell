@@ -106,12 +106,18 @@ body.bedroom-night {
 
 .room-tree-button {
   position: absolute;
-  left: -2%;
-  bottom: 15%;
-  width: 40%;
+  left: -10%;
+  bottom: 9%;
+  width: 33%;
   padding: 0;
   border: 0;
   background: transparent;
+  z-index: 1;
+}
+.room-tree-button .tree-base {
+  display: block;
+  width: 100%;
+  height: auto;
 }
 
 .room-tree-button img {
