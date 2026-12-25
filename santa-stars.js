@@ -7,9 +7,9 @@
 window.SANTA_STARS_CONFIG = {
   shopAvailableFrom: null,
 
-  // Письмо доступно с 26 декабря включительно по 29 декабря включительно
-  letterAvailableFrom: "2026-12-26T00:00:00",
-  letterAvailableUntil: "2026-12-30T00:00:00",
+  // Письмо доступно с 26 декабря 12:00 МСК по 29 декабря включительно
+  letterAvailableFrom: "2026-12-26T12:00:00+03:00",
+  letterAvailableUntil: "2026-12-30T00:00:00+03:00",
 
   // Кнопка "Посмотреть на звёзды" открывается вместе с первым созвездием
   starsAvailableFrom: "2026-12-22T00:00:00",
