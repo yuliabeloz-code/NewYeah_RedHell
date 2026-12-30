@@ -411,7 +411,7 @@ function renderTreeModal() {
             <input id="toy-file" type="file" accept="image/png" class="hidden">
             <button id="save-toy" class="gold-button" type="button" disabled>Сохранить</button>
           `
-          : `<p class="message">Украшение ёлки завершено 25 декабря.</p>`
+          : `<p class="message">Украшение ёлки завершено 31 декабря.</p>`
       }
     </div>
   `;
